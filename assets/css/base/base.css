@@ -116,11 +116,23 @@ input,
 summary {
     -webkit-tap-highlight-color: transparent;
 }
-button {
+button:enabled,
+a[href],
+input[type="button"]:enabled,
+input[type="submit"]:enabled,
+input[type="reset"]:enabled {
     cursor: pointer;
 }
-button:disabled {
-    cursor: not-allowed;
+button:enabled *,
+a[href] * {
+    cursor: inherit;
+}
+button:disabled,
+button[aria-disabled="true"],
+input[type="button"]:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled {
+    cursor: default;
 }
 :focus-visible {
     outline: var(--focus-width) solid var(--page-focus-color);

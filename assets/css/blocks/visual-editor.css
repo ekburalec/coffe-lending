@@ -34,6 +34,8 @@
 .visual-editor__page.is-viewing .visual-editor__text, .visual-editor__page.is-viewing .visual-editor__image, .visual-editor__page.is-viewing .visual-editor__managed { outline: none; cursor: auto; }
 .visual-editor__managed--link,
 .visual-editor__page.is-viewing .visual-editor__managed--link { cursor: pointer; }
+.visual-editor__page.is-viewing a[href],
+.visual-editor__page.is-viewing a[href] .visual-editor__text { cursor: pointer; }
 @media (max-width: 599px) {
     .visual-editor { padding-inline: var(--container-padding); }
     .visual-editor__toolbar, .visual-editor__tools { gap: var(--space-1); }

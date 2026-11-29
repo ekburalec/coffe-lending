@@ -1,4 +1,5 @@
 .btn {
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -43,6 +44,7 @@
     transform: scale(0.98);
 }
 .btn:disabled {
+    cursor: default;
     background: var(--btn-disabled-bg);
     color: var(--btn-disabled-color);
     border-color: var(--btn-secondary-border);

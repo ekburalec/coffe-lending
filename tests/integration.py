@@ -87,8 +87,8 @@ def run():
             assert request('/admin/records/reorder', {'csrf': 'bad'})[0] == 403
             csrf = token(html)
             db = sqlite3.connect(str(Path(directory) / "site.sqlite"))
-            assert db.execute("SELECT count(*) FROM records WHERE kind='products'").fetchone()[0] == 9
-            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 3
+            assert db.execute("SELECT count(*) FROM records WHERE kind='products'").fetchone()[0] == 12
+            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 4
             password_page = request('/admin/password')[1]
             assert '<h1 class="admin__title">Пароль</h1>' in password_page and 'autocomplete="new-password"' in password_page
             assert '<strong>testadmin</strong>' in password_page and 'php bin/create-admin.php НОВЫЙ_ЛОГИН --reset' in password_page
@@ -278,7 +278,7 @@ def run():
             assert "Новый напиток" in landing and "Новый адрес" in landing and "Тест кофейня" in landing
             assert 'data-delivery-fee="200"' in landing and 'data-free-delivery-from="1200"' in landing
             assert 'value="pickup"' not in landing and 'value="delivery" checked' in landing
-            assert landing.count('data-product=') == 10 and landing.count('data-order-row=') == 10
+            assert landing.count('data-product=') == 13 and landing.count('data-order-row=') == 13
             code = "require 'app/core/bootstrap.php'; echo json_encode([openingHours(new DateTimeImmutable('2026-12-31T10:00:00+05:00')), count(activeAnnouncements(new DateTimeImmutable('2026-12-31T08:00:00+05:00'))), count(activeAnnouncements(new DateTimeImmutable('2026-12-31T20:00:00+05:00'))), count(activeAnnouncements(new DateTimeImmutable('2026-12-31T20:01:00+05:00')))]);"
             result = subprocess.run(["php", "-r", code], cwd=ROOT, env=env, check=True, capture_output=True)
             hours, begin, end, after = json.loads(result.stdout)
@@ -288,7 +288,7 @@ def run():
             product.pop("available")
             assert request("/admin/edit?section=products&id=" + product_id, product)[0] == 200
             landing = request("/")[1]
-            assert landing.count('data-product=') == 10 and landing.count('data-order-row=') == 9 and "Нет в наличии" in landing
+            assert landing.count('data-product=') == 13 and landing.count('data-order-row=') == 12 and "Нет в наличии" in landing
             assert request("/admin/edit?section=navigation&new=1", {"csrf": csrf, "name": "Помощь", "target": "#faq", "sort_order": 9, "visible": 1})[0] == 200
             assert request("/admin/edit?section=content&id=copy-1", {"csrf": csrf, "text": "Тестовый заголовок <script>bad</script>"})[0] == 200
             assert request("/admin/edit?section=faq&new=1", {"csrf": csrf, "question": "Тестовый вопрос", "mode": "manual", "prefix": "", "answer": "Тестовый ответ", "sort_order": 10, "visible": 1})[0] == 200
@@ -359,7 +359,7 @@ def run():
             assert '<script>alert(1)</script>' not in landing
             graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', landing, re.S).group(1))["@graph"]
             assert graph[0]["address"]["streetAddress"] == "Новый адрес"
-            assert graph[0]["hasMenu"]["hasMenuSection"][-1]["hasMenuItem"][0]["offers"]["price"] == 125
+            assert next(item for section in graph[0]["hasMenu"]["hasMenuSection"] for item in section["hasMenuItem"] if item["name"] == product["name"])["offers"]["price"] == 125
             faq_schema = [x["acceptedAnswer"]["text"] for x in graph[1]["mainEntity"]]
             assert any("200" in text and "1 200" in text for text in faq_schema)
             text_fields = {"csrf": csrf, "section_part": "texts", "title": "Новое название", "description": "Описание для поиска", "og_title": "Превью", "og_description": "Описание превью", "schema_description": "Отдельное описание schema.org"}

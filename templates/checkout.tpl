@@ -3,6 +3,7 @@
 <?php if (empty($settings['enabled'])): ?><p class="checkout__notice"><?= e($settings['pause_message']) ?></p><?php endif; ?>
 <?php if ($errors): ?><div class="checkout__error" role="alert"><?php foreach ($errors as $error): ?><p><?= e($error) ?></p><?php endforeach; ?></div><?php endif; ?>
 <section id="checkout-cart" aria-labelledby="cart-heading"><h2 id="cart-heading">Состав и получение</h2>
+<?php if ((int) $settings['minimum'] > 0): ?><p>Минимальная сумма товаров: <?= e(rubles((int) $settings['minimum'])) ?>.</p><?php endif; ?>
 <?php if ($quote): ?><details><summary>Изменить состав, пожелания или получение</summary><?php endif; ?>
 <form method="post" action="/checkout" class="checkout__form"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="cart">
 <label for="receiving">Способ получения</label><select class="admin__input" id="receiving" name="receiving"><option value="pickup" <?= $receiving === 'pickup' ? 'selected' : '' ?>>Самовывоз</option><option value="delivery" <?= $receiving === 'delivery' ? 'selected' : '' ?>>Доставка по Екатеринбургу</option></select>

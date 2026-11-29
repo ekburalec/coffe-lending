@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 function orderSettings(): array
 {
-    return array_merge(['enabled' => 0, 'minimum' => 0, 'cutoff' => 30, 'horizon' => 30,
+    $settings = array_merge(['enabled' => 0, 'local_demo' => 0, 'minimum' => 0, 'cutoff' => 0, 'horizon' => 30,
         'pause_message' => 'Приём заказов временно приостановлен.', 'company' => '', 'inn' => '', 'privacy_email' => ''], getSettings('orders'));
+    if (!empty($settings['local_demo']) && is_file(APP_ROOT . '/config/release.php')) $settings['enabled'] = 0;
+    return $settings;
 }
 
 function orderStatusLabels(): array
@@ -44,7 +46,7 @@ function orderQuote(array $quantities, string $receiving, array $comments = [], 
         if (!in_array($product['order_type'] ?? 'prepared', ['beans', 'merch'], true)) $scheduledAllowed = false;
     }
     if (!$items) throw new InvalidArgumentException('Добавьте хотя бы один товар.');
-    if ($subtotal < (int) orderSettings()['minimum']) throw new InvalidArgumentException('Сумма товаров ниже минимальной.');
+    if ($subtotal < (int) orderSettings()['minimum']) throw new InvalidArgumentException('Минимальная сумма товаров: ' . rubles((int) orderSettings()['minimum']) . '. Добавьте товары в заказ.');
     $fee = $receiving === 'delivery' && $subtotal < (int) $tariff['threshold'] ? (int) $tariff['fee'] : 0;
     $quote = ['items' => $items, 'subtotal' => $subtotal, 'fee' => $fee, 'total' => $subtotal + $fee, 'tariff' => $tariff, 'scheduled_allowed' => $scheduledAllowed];
     $quote['fingerprint'] = hash('sha256', json_encode([$items, $tariff, $receiving, $fee]));
@@ -57,6 +59,7 @@ function orderAcceptsTime(string $requested, bool $scheduledAllowed, ?DateTimeIm
     $now ??= new DateTimeImmutable();
     $target = $now;
     if ($requested !== '') {
+        orderAcceptsTime('', false, $now);
         if (!$scheduledAllowed) throw new InvalidArgumentException('Для напитков и десертов доступно получение только по готовности.');
         $target = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $requested);
         if (!$target || $target->format('Y-m-d\TH:i') !== $requested || $target <= $now || $target > $now->modify('+' . (int) $settings['horizon'] . ' days')) throw new InvalidArgumentException('Выберите будущее время в допустимом диапазоне.');

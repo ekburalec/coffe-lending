@@ -60,6 +60,13 @@ try {
         }
         $pdo->exec('INSERT INTO schema_version VALUES(3)');
     }
+    if (!$pdo->query('SELECT COUNT(*) FROM schema_version WHERE version=4')->fetchColumn()) {
+        if (!findRecord('categories', 'beans')) saveRecord('categories', 'beans', ['name' => 'Кофе в зёрнах', 'sort_order' => 100, 'visible' => 1]);
+        foreach ($seed['records']['products'] as $product) {
+            if (($product['category'] ?? '') === 'beans' && !findRecord('products', $product['id'])) saveRecord('products', $product['id'], $product);
+        }
+        $pdo->exec('INSERT INTO schema_version VALUES(4)');
+    }
     $pdo->commit();
     echo "Миграции выполнены. Существующие данные сохранены.\n";
 } catch (Throwable $error) {

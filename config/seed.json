@@ -146,6 +146,51 @@
                 "sort_order": 2,
                 "visible": 1,
                 "available": 1
+            },
+            {
+                "id": "beans-250",
+                "category": "beans",
+                "name": "Кофе в зёрнах, 250 г",
+                "description": "Цельные обжаренные кофейные зёрна для помола перед приготовлением.",
+                "portion": "250 г",
+                "ingredients": "Обжаренные кофейные зёрна.",
+                "price": 690,
+                "image": "assets/img/menu/photo_10.webp",
+                "alt": "Крафтовая упаковка и обжаренные кофейные зёрна",
+                "sort_order": 0,
+                "visible": 1,
+                "available": 1,
+                "order_type": "beans"
+            },
+            {
+                "id": "beans-500",
+                "category": "beans",
+                "name": "Кофе в зёрнах, 500 г",
+                "description": "Цельные обжаренные кофейные зёрна для помола перед приготовлением.",
+                "portion": "500 г",
+                "ingredients": "Обжаренные кофейные зёрна.",
+                "price": 1290,
+                "image": "assets/img/menu/photo_10.webp",
+                "alt": "Крафтовая упаковка и обжаренные кофейные зёрна",
+                "sort_order": 1,
+                "visible": 1,
+                "available": 1,
+                "order_type": "beans"
+            },
+            {
+                "id": "beans-1000",
+                "category": "beans",
+                "name": "Кофе в зёрнах, 1 кг",
+                "description": "Цельные обжаренные кофейные зёрна для помола перед приготовлением.",
+                "portion": "1 кг",
+                "ingredients": "Обжаренные кофейные зёрна.",
+                "price": 2390,
+                "image": "assets/img/menu/photo_10.webp",
+                "alt": "Крафтовая упаковка и обжаренные кофейные зёрна",
+                "sort_order": 2,
+                "visible": 1,
+                "available": 1,
+                "order_type": "beans"
             }
         ],
         "navigation": [

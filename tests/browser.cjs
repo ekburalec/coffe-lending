@@ -32,7 +32,7 @@ async (page) => {
     const noJs = await page.context().browser().newContext({javaScriptEnabled: false});
     const plain = await noJs.newPage();
     await plain.goto(base + '/');
-    if (await plain.locator('[data-product]').count() !== 9) throw new Error('No-JS menu missing');
+    if (await plain.locator('[data-product]').count() !== 12) throw new Error('No-JS menu missing');
     if (!await plain.locator('[data-unit-price]').first().isVisible()) throw new Error('No-JS prices missing');
     await noJs.close();
     const images = await page.locator('img').evaluateAll(nodes => nodes.every(el => el.alt !== undefined && el.width && el.height && el.srcset));

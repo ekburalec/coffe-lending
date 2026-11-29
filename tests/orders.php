@@ -43,3 +43,13 @@ checkOrder(isset($deliveryErrors['street'], $deliveryErrors['house']), 'Delivery
 try { orderQuote(['americano' => 0], 'pickup'); throw new RuntimeException('Empty order accepted'); } catch (InvalidArgumentException $expected) {}
 checkOrder(str_starts_with(orderMailDate('2026-11-14T09:00'), 'Сб, 14 ноября 2026, 09:00'), 'Absolute mail date');
 echo "PASS: hours, future dates, closed hours, changed prices, snapshots, beans, mixed cart, address\n";
+
+$settingsBefore = orderSettings();
+saveSettings('orders', array_merge($settingsBefore, ['cutoff' => 0, 'local_demo' => 1, 'enabled' => 1]));
+orderAcceptsTime('', false, new DateTimeImmutable('2026-11-29 21:59:59'));
+try { orderAcceptsTime('', false, new DateTimeImmutable('2026-11-29 22:00:00')); throw new RuntimeException('Accepted after closing'); } catch (InvalidArgumentException $expected) {}
+try { orderAcceptsTime('2026-11-30T12:00', true, new DateTimeImmutable('2026-11-29 22:00:00')); throw new RuntimeException('Scheduled application accepted after closing'); } catch (InvalidArgumentException $expected) {}
+checkOrder((bool) orderSettings()['enabled'] === !is_file(APP_ROOT . '/config/release.php'), 'Local demo must stay disabled in release');
+saveSettings('orders', $settingsBefore);
+checkOrder(orderQuote(['beans-250' => 1], 'pickup')['scheduled_allowed'], 'New beans can be ordered');
+echo "PASS: 21:59:59 accepted, 22:00 closed, local demo gate, beans checkout\n";

@@ -315,3 +315,19 @@ assets/img/placeholders/product.webp 480×360 и product@2x.webp 960×720:
 Заглушки назначены товару «Американо» и демо-отзыву Анны, alt поясняет отсутствие фото.
 Оригиналы фото Американо и портрета Анны сохранены по прежним адресам; build-dist
 включает их через preserved_images в seed.json для совместимости старых БД/копий.
+
+
+## Зёрна: photo_10, 29 ноября 2026
+
+assets/img/menu/photo_10.webp — 480×360, photo_10@2x.webp — 960×720.
+Одна нейтральная иллюстрация для трёх демонстрационных фасовок. Источник:
+встроенный image_gen; исходник 1448×1086, WebP 82 через GD. PNG в проект не включён.
+Проверены упаковка без надписей, цельные зёрна, отсутствие вымышленных брендов.
+
+Промпт: Create one photorealistic editorial coffee shop product photo, landscape
+4:3 crop with subject centered and margin. A plain matte kraft paper resealable
+coffee-bean pouch without any writing, logos, label or brand, next to a small
+pile of medium roast whole coffee beans, on warm pale beige stone tabletop.
+Warm soft side daylight from left, muted coffee brown and milk beige palette,
+realistic natural texture, restrained premium cafe website product photography.
+No cup, no brewed drink, no text, no decorative graphics, no people.

@@ -12,9 +12,10 @@ foreach (socialNetworkDefaults() as $key => $network) {
 return [
     'orders' => ['title' => 'Приём заказов', 'singleton' => true, 'fields' => [
         'enabled' => ['label' => 'Принимать заказы (после проверки реквизитов и условий)', 'type' => 'checkbox'],
+        'local_demo' => ['label' => 'Локальный тестовый приём без реквизитов (в дистрибутиве отключён)', 'type' => 'checkbox'],
         'pause_message' => ['label' => 'Сообщение при паузе', 'default' => 'Приём заказов временно приостановлен.', 'required' => true, 'max' => 300],
         'minimum' => ['label' => 'Минимальная сумма товаров, ₽', 'type' => 'number', 'min' => 0, 'max' => 1000000, 'default' => 0, 'required' => true],
-        'cutoff' => ['label' => 'Последний приём за минут до закрытия', 'type' => 'number', 'min' => 0, 'max' => 180, 'default' => 30, 'required' => true],
+        'cutoff' => ['label' => 'Последний приём за минут до закрытия (0 — до закрытия)', 'type' => 'number', 'min' => 0, 'max' => 180, 'default' => 0, 'required' => true],
         'horizon' => ['label' => 'Выбор даты вперёд, дней', 'type' => 'number', 'min' => 1, 'max' => 90, 'default' => 30, 'required' => true],
         'company' => ['label' => 'Полное наименование ИП / ООО', 'max' => 300],
         'inn' => ['label' => 'ИНН', 'max' => 12],

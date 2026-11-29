@@ -110,7 +110,7 @@ export function initOrderPreview() {
     }
 
     document.querySelectorAll('[data-order-add]').forEach((button) => {
-        button.hidden = false;
+        button.hidden = root.dataset.orderAvailable !== '1';
     });
     controls.hidden = false;
     document.addEventListener('click', handleOrderClick);

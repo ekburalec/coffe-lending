@@ -256,6 +256,7 @@ def run():
             contacts["map_url"] = "https://example.com/map"
             assert request("/admin/edit?section=contacts", contacts)[0] == 200
             assert request("/admin/edit?section=hours&id=1", {"csrf": csrf, "opens": "22:00", "closes": "08:00"})[0] == 422
+            assert request("/admin/edit?section=hours&id=1", {"csrf": csrf, "opens": "08:00", "closes": "00:00"})[0] == 200
             special = {"csrf": csrf, "date": "2026-12-31", "closed": 1, "note": "Праздник", "visible": 1, "sort_order": 0}
             assert request("/admin/edit?section=exceptions&new=1", special)[0] == 200
             assert request("/admin/edit?section=exceptions&new=1", special)[0] == 422

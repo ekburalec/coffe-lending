@@ -1,6 +1,7 @@
 import { initNotify } from './modules/notify.js';
 import { initVisualEditor } from './modules/visual-editor.js';
 import { initOrderPreview } from './modules/order-preview.js';
+import { initOrderAvailability } from './modules/order-availability.js';
 import { initSiteNavigation } from './modules/site-navigation.js';
 import { initFixedHeader } from './modules/fixed-header.js';
 import { initAnnouncementBar } from './modules/announcement-bar.js';
@@ -13,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNotify();
     initVisualEditor();
     initOrderPreview();
+    initOrderAvailability();
     initSiteNavigation();
     initAnnouncementBar();
     initFixedHeader();

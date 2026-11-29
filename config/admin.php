@@ -46,13 +46,13 @@ return [
     ]],
     'hours' => ['title' => 'Обычный график', 'fixed' => true, 'fields' => [
         'opens' => ['label' => 'Открытие', 'type' => 'time'],
-        'closes' => ['label' => 'Закрытие', 'type' => 'time'],
+        'closes' => ['label' => 'Закрытие (00:00 — конец дня)', 'type' => 'time'],
         'closed' => ['label' => 'Выходной', 'type' => 'checkbox'],
     ]],
     'exceptions' => ['title' => 'Особый график', 'fields' => [
         'date' => ['label' => 'Дата', 'type' => 'date', 'required' => true],
         'opens' => ['label' => 'Открытие', 'type' => 'time'],
-        'closes' => ['label' => 'Закрытие', 'type' => 'time'],
+        'closes' => ['label' => 'Закрытие (00:00 — конец дня)', 'type' => 'time'],
         'closed' => ['label' => 'Закрыто в этот день', 'type' => 'checkbox'],
         'note' => ['label' => 'Пояснение', 'max' => 300],
     ]],

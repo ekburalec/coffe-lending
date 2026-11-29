@@ -73,6 +73,7 @@
                     </div>
                     <nav <?= visualManagedAttributes('categories', $visualPreview) ?> class="menu__categories" aria-label="Категории меню"><?php foreach ($categories as $category): ?><a class="text-link" href="#<?= e($category['id']) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav>
                     <p class="menu__note" data-content-key="copy-13" <?= visualTextAttributes('copy-13', $visualPreview) ?>><?= $copyHtml['copy-13'] ?></p>
+                    <p class="menu__note" role="status" data-order-availability-message <?= $orderAvailability['available'] ? 'hidden' : '' ?>><?= e($orderAvailability['message']) ?></p>
                     <noscript><p class="menu__note"><a href="/checkout">Выбрать товары и оформить заказ</a>.
                             На странице оформления можно выбрать товары и без JavaScript.
                         </p></noscript>
@@ -149,7 +150,7 @@
                 </div>
             </div>
         </footer>
-        <dialog class="order-preview" id="order" aria-labelledby="order-title" data-order-preview data-label-delivery="Доставка" data-label-pickup="Самовывоз" data-hint-pickup="Самовывоз без доплаты." data-hint-empty="Добавьте позиции, чтобы рассчитать доставку." data-hint-paid="<?= e($delivery['zone'] . ': ' . rubles((int) $delivery['fee']) . '.') ?>" data-hint-free="<?= e('Доставка бесплатная: сумма товаров от ' . rubles((int) $delivery['threshold']) . '.') ?>" data-counter-label="Позиций в заказе: {количество}" data-message-added="Добавлено: {название}" data-message-changed="Количество изменено: {название}, {количество}" data-message-removed="Удалено: {название}" data-delivery-fee="<?= e($delivery['fee']) ?>" data-free-delivery-from="<?= e($delivery['threshold']) ?>" data-order-drawer>
+        <dialog class="order-preview" id="order" aria-labelledby="order-title" data-order-preview data-order-available="<?= $orderAvailability['available'] ? '1' : '0' ?>" data-label-delivery="Доставка" data-label-pickup="Самовывоз" data-hint-pickup="Самовывоз без доплаты." data-hint-empty="Добавьте позиции, чтобы рассчитать доставку." data-hint-paid="<?= e($delivery['zone'] . ': ' . rubles((int) $delivery['fee']) . '.') ?>" data-hint-free="<?= e('Доставка бесплатная: сумма товаров от ' . rubles((int) $delivery['threshold']) . '.') ?>" data-counter-label="Позиций в заказе: {количество}" data-message-added="Добавлено: {название}" data-message-changed="Количество изменено: {название}, {количество}" data-message-removed="Удалено: {название}" data-delivery-fee="<?= e($delivery['fee']) ?>" data-free-delivery-from="<?= e($delivery['threshold']) ?>" data-order-drawer>
             <div class="order-preview__header">
                 <div class="order-preview__heading">
                     <p class="order-preview__eyebrow"><?= e($contacts['name']) ?></p>

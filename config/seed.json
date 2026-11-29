@@ -234,7 +234,7 @@
             {
                 "id": "faq-0",
                 "question": "Можно ли прийти с ноутбуком?",
-                "answer": "Да. У общего стола есть розетки и Wi-Fi. Мы открыты ежедневно с 08:00 до 22:00",
+                "answer": "Да. У общего стола есть розетки и Wi-Fi. Мы открыты ежедневно с 08:00 до 00:00",
                 "mode": "hours",
                 "sort_order": 0,
                 "visible": 1,
@@ -544,7 +544,7 @@
                 "id": "1",
                 "name": "Понедельник",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 1
@@ -553,7 +553,7 @@
                 "id": "2",
                 "name": "Вторник",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 2
@@ -562,7 +562,7 @@
                 "id": "3",
                 "name": "Среда",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 3
@@ -571,7 +571,7 @@
                 "id": "4",
                 "name": "Четверг",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 4
@@ -580,7 +580,7 @@
                 "id": "5",
                 "name": "Пятница",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 5
@@ -589,7 +589,7 @@
                 "id": "6",
                 "name": "Суббота",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 6
@@ -598,7 +598,7 @@
                 "id": "7",
                 "name": "Воскресенье",
                 "opens": "08:00",
-                "closes": "22:00",
+                "closes": "00:00",
                 "closed": 0,
                 "visible": 1,
                 "sort_order": 7

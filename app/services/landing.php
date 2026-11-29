@@ -59,6 +59,7 @@ function landingData(): array
     }
     $delivery = getSettings('delivery');
     $hours = openingHours();
+    $orderAvailability = orderAvailability();
     $products = [];
     $categories = [];
     foreach (listRecords('categories', true) as $category) {
@@ -90,5 +91,5 @@ function landingData(): array
     $announcements[] = deliveryDescription($delivery);
     $rating = getSettings('rating');
     $visualPreview = false;
-    return compact('contacts', 'delivery', 'hours', 'products', 'categories', 'navigation', 'copy', 'copyHtml', 'images', 'faq', 'announcements', 'reviews', 'rating', 'map', 'socialLinks', 'visualPreview');
+    return compact('contacts', 'delivery', 'hours', 'products', 'categories', 'navigation', 'copy', 'copyHtml', 'images', 'faq', 'announcements', 'reviews', 'rating', 'map', 'socialLinks', 'visualPreview', 'orderAvailability');
 }

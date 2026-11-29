@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 return [
+    'GET /orders/availability' => 'orderAvailabilityController',
     'GET /checkout' => 'checkoutController',
     'POST /checkout' => 'checkoutController',
     'GET /order-success' => 'orderSuccessController',

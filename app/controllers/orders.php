@@ -5,9 +5,7 @@ function checkoutController(): void
 {
     startAdminSession();
     $settings = orderSettings();
-    $availability = empty($settings['enabled']) ? $settings['pause_message'] : '';
-    if ($availability === '') try { orderAcceptsTime('', false); }
-    catch (InvalidArgumentException $error) { $availability = $error->getMessage(); }
+    $availability = orderAvailability()['message'];
     $errors = []; $quote = null;
     $customer = $_SESSION['order_customer'] ?? [];
     $receiving = $_SESSION['order_receiving'] ?? 'pickup';
@@ -66,6 +64,13 @@ function checkoutController(): void
     render('checkout', ['title' => 'Оформление заказа', 'csrf' => $_SESSION['csrf'], 'requestKey' => $_SESSION['order_key'],
         'quote' => $quote, 'products' => $products, 'quantities' => $quantities, 'comments' => $comments, 'receiving' => $receiving,
         'pickupAddress' => getSettings('contacts')['street'], 'fields' => $fields, 'errors' => $errors, 'settings' => $settings, 'availability' => $availability]);
+}
+
+function orderAvailabilityController(): void
+{
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode(orderAvailability(), JSON_UNESCAPED_UNICODE);
 }
 
 function orderSuccessController(): void

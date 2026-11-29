@@ -81,7 +81,7 @@ function validateAdminRecord(string $kind, array $data, ?array $collections = nu
     if ($kind === 'products'  && !in_array($data['category'] ?? '', array_column($collections['categories'] ?? listRecords('categories'), 'id'), true)) $errors['category'] = 'Категория не существует.';
     if (in_array($kind, ['hours', 'exceptions'], true) && empty($data['closed'])) {
         foreach (['opens', 'closes'] as $name) if (!preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $data[$name] ?? '')) $errors[$name] = 'Укажите время ЧЧ:ММ.';
-        if (!$errors && $data['closes'] <= $data['opens']) $errors['closes'] = 'Закрытие должно быть позже открытия в тот же день.';
+        if (!$errors && $data['closes'] !== '00:00' && $data['closes'] <= $data['opens']) $errors['closes'] = 'Закрытие должно быть позже открытия или в 00:00 (конец дня).';
     }
     if ($kind === 'exceptions') {
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $data['date'] ?? '');

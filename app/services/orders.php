@@ -20,6 +20,35 @@ function orderPath(string $receiving): array
     return $receiving === 'delivery' ? ['new', 'contacted', 'processing', 'courier', 'delivered'] : ['new', 'contacted', 'processing', 'ready', 'collected'];
 }
 
+function orderHoursFor(DateTimeImmutable $day): ?array
+{
+    $hours = findRecord('hours', $day->format('N'));
+    foreach (listRecords('exceptions', true) as $exception) if ($exception['date'] === $day->format('Y-m-d')) $hours = $exception;
+    return $hours;
+}
+
+function orderAvailability(?DateTimeImmutable $now = null): array
+{
+    $now ??= new DateTimeImmutable('now', new DateTimeZone(appConfig('timezone')));
+    $settings = orderSettings();
+    $message = empty($settings['enabled']) ? ($settings['pause_message'] ?: 'Приём заказов временно приостановлен.') : '';
+    if ($message === '') try { orderAcceptsTime('', false, $now); }
+    catch (InvalidArgumentException $error) { $message = $error->getMessage(); }
+    $refreshAfter = 30000;
+    $hours = orderHoursFor($now);
+    if ($hours && empty($hours['closed'])) {
+        foreach (['opens', 'closes'] as $field) {
+            $boundary = $now->setTime((int) substr($hours[$field], 0, 2), (int) substr($hours[$field], 3, 2));
+            if ($field === 'closes') {
+                if ($hours['closes'] === '00:00') $boundary = $boundary->modify('+1 day');
+                $boundary = $boundary->modify('-' . (int) $settings['cutoff'] . ' minutes');
+            }
+            if ($boundary > $now) $refreshAfter = min($refreshAfter, ($boundary->getTimestamp() - $now->getTimestamp()) * 1000);
+        }
+    }
+    return ['available' => $message === '', 'message' => $message, 'refresh_after' => max(250, $refreshAfter)];
+}
+
 function orderQuote(array $quantities, string $receiving, array $comments = [], ?array $previous = null): array
 {
     if (!in_array($receiving, ['pickup', 'delivery'], true)) throw new InvalidArgumentException('Выберите способ получения.');
@@ -64,11 +93,12 @@ function orderAcceptsTime(string $requested, bool $scheduledAllowed, ?DateTimeIm
         $target = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $requested);
         if (!$target || $target->format('Y-m-d\TH:i') !== $requested || $target <= $now || $target > $now->modify('+' . (int) $settings['horizon'] . ' days')) throw new InvalidArgumentException('Выберите будущее время в допустимом диапазоне.');
     }
-    $hours = findRecord('hours', $target->format('N'));
-    foreach (listRecords('exceptions', true) as $exception) if ($exception['date'] === $target->format('Y-m-d')) $hours = $exception;
+    $hours = orderHoursFor($target);
     if (!$hours || !empty($hours['closed'])) throw new InvalidArgumentException('В этот день кофейня закрыта.');
     $start = $target->setTime((int) substr($hours['opens'], 0, 2), (int) substr($hours['opens'], 3, 2));
-    $end = $target->setTime((int) substr($hours['closes'], 0, 2), (int) substr($hours['closes'], 3, 2))->modify('-' . (int) $settings['cutoff'] . ' minutes');
+    $end = $target->setTime((int) substr($hours['closes'], 0, 2), (int) substr($hours['closes'], 3, 2));
+    if ($hours['closes'] === '00:00') $end = $end->modify('+1 day');
+    $end = $end->modify('-' . (int) $settings['cutoff'] . ' minutes');
     if ($target < $start || $target >= $end) throw new InvalidArgumentException(($requested === '' ? 'Приём заказов сейчас закрыт.' : 'Выбранное время вне часов приёма.') . ' Часы приёма: ' . $start->format('H:i') . '–' . $end->format('H:i') . '.');
 }
 

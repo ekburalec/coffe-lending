@@ -131,11 +131,16 @@ def run():
             closed_page = request('/checkout')[1]
             assert 'checkout-availability' in closed_page and 'кофейня закрыта' in closed_page
             assert 'disabled aria-describedby="checkout-availability"' in closed_page
+            availability_status, availability_body, availability_headers = request('/orders/availability')
+            assert availability_status == 200 and json.loads(availability_body)['available'] is False
+            assert 'no-store' in availability_headers['Cache-Control']
+            assert 'data-order-available="0"' in request('/')[1]
             assert request('/checkout', limited_post)[0] == 422
             for hour_id, payload in saved_hours:
                 db.execute("UPDATE records SET payload=? WHERE kind='hours' AND id=?", (payload, hour_id))
             db.commit()
             assert db.execute('SELECT COUNT(*) FROM orders').fetchone()[0] == 1
+            assert json.loads(request('/orders/availability')[1])['available'] is True
             stranger = urllib.request.build_opener()
             assert request('/order-success', opener=stranger)[0] == 404
             assert 'Вход в админку' in request('/admin/orders', opener=stranger)[1]

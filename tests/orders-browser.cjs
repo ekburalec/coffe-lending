@@ -21,7 +21,10 @@ async page => {
         await page.getByLabel('Пароль', {exact: true}).fill('QA-orders-L9!temporary-G7!only');
         await page.getByRole('button', {name: 'Войти', exact: true}).click();
     }
-    await page.goto(base + '/admin/orders?board=1&receiving=pickup');
+    await page.goto(base + '/admin/orders');
+    await page.getByRole('link', {name: 'Доска', exact: true}).click();
+    if (await page.locator('#orders-receiving').inputValue() !== '') throw new Error('Default board must show both receiving methods');
+    if (!await page.locator(`[data-order-card="${id}"]`).isVisible()) throw new Error('Pickup missing from default board');
     await page.locator(`[data-order-card="${id}"]`).dragTo(page.locator('[data-order-column="contacted"]'));
     await page.waitForTimeout(500);
     await page.goto(base + '/admin/orders?id=' + id);
@@ -40,5 +43,5 @@ async page => {
     await page.goto(base + '/admin/orders?board=1&receiving=pickup');
     await page.screenshot({path: 'var/orders-board-qa.png', fullPage: true});
     if (errors.length) throw new Error(errors.join('\n'));
-    return 'PASS: no-JS checkout, kanban drag, labels/descriptions, responsive admin';
+    return 'PASS: no-JS checkout, pickup on default board, kanban drag, labels/descriptions, responsive admin';
 }

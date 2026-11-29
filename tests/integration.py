@@ -88,7 +88,7 @@ def run():
             csrf = token(html)
             db = sqlite3.connect(str(Path(directory) / "site.sqlite"))
             assert db.execute("SELECT count(*) FROM records WHERE kind='products'").fetchone()[0] == 12
-            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 4
+            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 5
             password_page = request('/admin/password')[1]
             assert '<h1 class="admin__title">Пароль</h1>' in password_page and 'autocomplete="new-password"' in password_page
             assert '<strong>testadmin</strong>' in password_page and 'php bin/create-admin.php НОВЫЙ_ЛОГИН --reset' in password_page

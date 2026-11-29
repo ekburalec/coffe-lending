@@ -59,12 +59,13 @@ function adminOrdersController(): void
     }
     $filter = [];
     foreach (['q', 'status', 'receiving', 'from', 'to'] as $key) $filter[$key] = is_string($_GET[$key] ?? null) ? mb_substr($_GET[$key], 0, 100) : '';
+    if (!in_array($filter['receiving'], ['pickup', 'delivery'], true)) $filter['receiving'] = '';
     $page = max(1, (int) ($_GET['page'] ?? 1));
     $board = isset($_GET['board']);
     $columns = [];
     if ($board) {
-        $filter['receiving'] = $filter['receiving'] === 'pickup' ? 'pickup' : 'delivery';
-        foreach (orderPath($filter['receiving']) as $status) {
+        $boardStatuses = $filter['receiving'] !== '' ? orderPath($filter['receiving']) : array_values(array_unique([...orderPath('delivery'), ...orderPath('pickup')]));
+        foreach ($boardStatuses as $status) {
             if (in_array($status, ['delivered', 'collected'], true)) continue;
             $columns[$status] = searchOrders(array_merge($filter, ['status' => $status]), 1, 50, true);
         }
@@ -72,7 +73,9 @@ function adminOrdersController(): void
     $result = searchOrders($filter, $page);
     $previousUrl = '/admin/orders?' . http_build_query(array_merge($filter, ['page' => max(1, $page - 1)]));
     $nextUrl = '/admin/orders?' . http_build_query(array_merge($filter, ['page' => $page + 1]));
-    adminPage('Заказы', 'orders', compact('filter', 'result', 'page', 'board', 'columns', 'statuses', 'previousUrl', 'nextUrl') + ['installed' => true]);
+    $listUrl = '/admin/orders?' . http_build_query($filter);
+    $boardUrl = '/admin/orders?' . http_build_query(array_merge($filter, ['board' => 1]));
+    adminPage('Заказы', 'orders', compact('filter', 'result', 'page', 'board', 'columns', 'statuses', 'previousUrl', 'nextUrl', 'listUrl', 'boardUrl') + ['installed' => true]);
 }
 
 function validOrderDateTime(string $value): bool

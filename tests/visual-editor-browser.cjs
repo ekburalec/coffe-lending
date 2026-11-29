@@ -14,7 +14,7 @@ async (page) => {
     if (await page.locator('[data-visual-login]').isVisible() || await page.locator('[data-visual-message].is-error,.notify--error').count()) throw new Error('Initial preview showed a false error');
     const original = await heading.innerText();
     const oldPhoto = await preview.locator('[data-visual-image="image-0"]').getAttribute('src');
-    if (new URL(page.url()).pathname !== '/' || await page.locator('iframe').count()) throw new Error('Editor must run on the site without a frame');
+    if (new URL(page.url()).pathname !== '/' || await page.locator('iframe:not(.site-footer__map-frame)').count()) throw new Error('Editor must run on the site without a frame');
     if (!await page.locator('[data-site-header] [data-visual-editor]').count()) throw new Error('Editor toolbar must be at the top of the site');
 
     await heading.fill('Кофе для встречи');
@@ -36,13 +36,6 @@ async (page) => {
     if (!await heading.locator('strong,b').count()) throw new Error('Mode switch lost draft');
     await page.getByRole('button', {name: 'Отменить', exact: true}).click();
     if (await heading.innerText() !== original) throw new Error('Cancel failed');
-
-    const occasion = preview.locator('[data-visual-text="copy-21"]');
-    await occasion.fill('Утро с кофе');
-    if (await preview.locator('[data-visual-mirror="copy-21"]').innerText() !== 'Утро с кофе') throw new Error('Shared title did not update');
-    await preview.locator('[data-occasion-tab="tea"]').click();
-    if (!await preview.locator('[data-visual-text="copy-24"]').isVisible()) throw new Error('Occasion tab blocked by editor');
-    await page.getByRole('button', {name: 'Отменить', exact: true}).click();
 
     const picture = preview.locator('[data-visual-image="image-0"]');
     await picture.click();
@@ -118,10 +111,14 @@ async (page) => {
     const pageCount = page.context().pages().length;
     await page.getByRole('link', {name: 'Админка', exact: true}).click();
     await page.waitForURL(base + '/admin');
-    await page.getByRole('link', {name: 'На сайт', exact: true}).click();
-    await page.waitForURL(base + '/');
-    if (page.context().pages().length !== pageCount) throw new Error('On-site editing opened an extra tab');
-    await page.locator('[data-visual-editor]').waitFor();
+    const [sitePage] = await Promise.all([
+        page.waitForEvent('popup'),
+        page.getByRole('link', {name: /^На сайт/}).click()
+    ]);
+    await sitePage.waitForURL(base + '/');
+    if (page.context().pages().length !== pageCount + 1) throw new Error('Site link must open one tab');
+    await sitePage.locator('[data-visual-editor]').waitFor();
+    await sitePage.close();
     if (failures.length) throw new Error(failures.join('\n'));
-    return 'PASS: inline editing, bold/italic, shared titles/tabs, modes, photo preview/cancel/save, publication, managed hints/links, leave guard, network failure, 320/768/1440 layouts';
+    return 'PASS: inline editing, bold/italic, modes, photo preview/cancel/save, publication, managed hints/links, leave guard, network failure, 320/768/1440 layouts';
 }

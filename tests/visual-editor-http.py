@@ -82,13 +82,13 @@ def run():
             assert 'Вход в админку' in request('/admin/visual-editor/preview')[1]
             guest_page = request('/', opener=guest)
             assert 'data-visual-editor' not in guest_page[1] and 'data-visual-text=' not in guest_page[1]
-            assert guest_page[2].get('Set-Cookie') is None
+            assert guest_page[2].get('Set-Cookie') is not None, 'Checkout CSRF needs a guest session'
             dashboard = request('/admin/login', {'csrf': csrf(login), 'username': 'visualtest', 'password': password})[1]
             token = csrf(dashboard)
             status, shell, headers = request('/admin/visual-editor')
             assert status == 200 and "frame-ancestors 'none'" in headers['Content-Security-Policy']
             assert 'no-store' in headers['Cache-Control']
-            assert 'data-visual-editor' in shell and '<iframe' not in shell
+            assert 'data-visual-editor' in shell and shell.count('<iframe') == 1 and 'class="site-footer__map-frame"' in shell
             assert 'data-site-header' in shell and 'data-visual-controls' in shell
             assert headers['Vary'] == 'Cookie'
             preview_headers = request('/admin/visual-editor/preview')[2]
@@ -180,7 +180,7 @@ def run():
             assert '<strong>кофейне</strong>' in request('/')[1] and 'Столики для встреч' in request('/')[1]
             assert request('/admin/visual-editor/session')[0] == 401
             assert 'data-visual-editor' not in request('/')[1]
-            print('PASS: on-site editor, guest isolation/no cookie, session path migration/revocation, auth/CSRF/CSP, whitelist, inline HTML/typography, atomic text/photos, WebP/retina, conflicts, plain legacy text, old backups')
+            print('PASS: on-site editor/map, guest isolation/checkout session, session path migration/revocation, auth/CSRF/CSP, whitelist, inline HTML/typography, atomic text/photos, WebP/retina, conflicts, plain legacy text, old backups')
         finally:
             server.terminate()
             server.wait(timeout=5)

@@ -15,11 +15,12 @@ async (page) => {
     for (const width of [1440, 768, 320]) {
         await page.setViewportSize({width, height: 1000});
         const columns = await footer.locator('.site-footer__inner').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-        if (columns !== (width >= 768 ? 2 : 1)) throw new Error('Footer columns at ' + width);
+        if (columns !== (width >= 768 ? 3 : 1)) throw new Error('Footer columns at ' + width);
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Footer overflow at ' + width);
     }
     await page.setViewportSize({width: 1440, height: 1000});
-    await footer.screenshot({path: 'var/footer-two-columns.png'});
+    await footer.locator('.site-footer__map-frame').scrollIntoViewIfNeeded();
+    await footer.screenshot({path: 'var/footer-three-columns.png'});
     if (errors.length) throw new Error(errors.join('\n'));
-    return 'PASS: two-column footer, five honest social placeholders and responsive layouts';
+    return 'PASS: three-column footer, five honest social placeholders and responsive layouts';
 }

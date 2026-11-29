@@ -64,12 +64,16 @@ function landingData(): array
     foreach (listRecords('categories', true) as $category) {
         if ($category['id'] === 'merch') continue;
         $category['products'] = array_values(array_filter(listRecords('products', true), fn (array $product): bool => $product['category'] === $category['id']));
+        foreach ($category['products'] as &$product) $product['show_portion'] = !str_contains($product['name'], $product['portion']);
+        unset($product);
+        $illustrated = array_values(array_filter($category['products'], fn ($product) => !str_contains($product['image'], '/placeholders/')));
+        $category['display_image'] = $illustrated[0] ?? $category['products'][0] ?? null;
         foreach ($category['products'] as $product) $products[] = $product;
         $categories[] = $category;
     }
     $reviews = listRecords('reviews', true);
     $faq = landingFaq($delivery, $hours);
-    $targets = ['#welcome', '#menu', '#occasions', '#space', '#delivery', '#reviews', '#contacts'];
+    $targets = ['#welcome', '#menu', '#space', '#delivery', '#reviews', '#contacts'];
     if ($faq) $targets[] = '#faq';
     foreach ($categories as $category) $targets[] = '#' . $category['id'];
     $navigation = array_values(array_filter(listRecords('navigation', true), fn (array $row): bool => in_array($row['target'], $targets, true)));
@@ -77,17 +81,14 @@ function landingData(): array
     $copyHtml = array_map('visualRecordHtml', $contentRecords);
     $copy = array_map('visualPlainText', $copyHtml);
     $images = array_column(listRecords('images'), null, 'id');
-    $occasionPanels = [];
-    foreach ([['coffee', 21, '#coffee'], ['tea', 24, '#tea'], ['meeting', 27, '#space']] as [$kind, $textIndex, $target]) {
-        $choices = array_values(array_filter($products, fn (array $product): bool => $product['category'] === $kind && !empty($product['available'])));
-        $illustrated = array_values(array_filter($choices, fn (array $product): bool => !str_contains($product['image'], '/placeholders/')));
-        $product = $illustrated[0] ?? $choices[0] ?? null;
-        $occasionPanels[] = ['id' => $kind, 'title_key' => 'copy-' . $textIndex, 'body_key' => 'copy-' . ($textIndex + 1), 'link_key' => 'copy-' . ($textIndex + 2), 'target' => in_array($target, ['#coffee', '#tea'], true) && !in_array(substr($target, 1), array_column($categories, 'id'), true) ? '#menu' : $target, 'product' => $product, 'image' => $product ?? $images['image-1']];
-    }
+    $address = $contacts['city'] . ', ' . $contacts['street'];
+    $demoAddress = $contacts['city'] === 'Екатеринбург' && $contacts['street'] === 'ул. Кофейная, 12';
+    $map = ['address' => $address, 'overview' => $demoAddress, 'embed' => 'https://yandex.ru/map-widget/v1/?mode=search&text=' . rawurlencode($demoAddress ? $contacts['city'] : $address),
+        'link' => $contacts['map_url'] ?: 'https://yandex.ru/maps/?text=' . rawurlencode($address)];
     $announcements = array_column(activeAnnouncements(), 'text');
     array_unshift($announcements, $hours['special'] ? $hours['today'] : $hours['weekly']);
     $announcements[] = deliveryDescription($delivery);
     $rating = getSettings('rating');
     $visualPreview = false;
-    return compact('contacts', 'delivery', 'hours', 'products', 'categories', 'navigation', 'copy', 'copyHtml', 'images', 'faq', 'announcements', 'reviews', 'rating', 'occasionPanels', 'socialLinks', 'visualPreview');
+    return compact('contacts', 'delivery', 'hours', 'products', 'categories', 'navigation', 'copy', 'copyHtml', 'images', 'faq', 'announcements', 'reviews', 'rating', 'map', 'socialLinks', 'visualPreview');
 }

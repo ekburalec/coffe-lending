@@ -9,7 +9,7 @@
 @import url('./blocks/text-link.css');
 @import url('./blocks/media-frame.css');
 @import url('./blocks/section.css');
-@import url('./blocks/product-card.css');
+@import url('./blocks/menu-item.css');
 @import url('./blocks/notify.css');
 @import url('./blocks/announcement-bar.css');
 @import url('./blocks/password-control.css');
@@ -18,7 +18,6 @@
 @import url('./sections/site-header.css');
 @import url('./sections/hero.css');
 @import url('./sections/menu.css');
-@import url('./sections/occasions.css');
 @import url('./sections/space.css');
 @import url('./sections/delivery.css');
 @import url('./sections/reviews.css');

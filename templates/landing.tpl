@@ -80,14 +80,6 @@
 
                 </div>
             </section>
-            <section class="section section--surface occasions" id="occasions" aria-labelledby="occasions-title" data-occasions>
-                <div class="container">
-                    <p class="section__eyebrow" data-content-key="copy-18" <?= visualTextAttributes('copy-18', $visualPreview) ?>><?= $copyHtml['copy-18'] ?></p>
-                    <h2 class="section__title" id="occasions-title" data-content-key="copy-19" <?= visualTextAttributes('copy-19', $visualPreview) ?>><?= $copyHtml['copy-19'] ?></h2>
-                    <p class="section__lead" data-content-key="copy-20" <?= visualTextAttributes('copy-20', $visualPreview) ?>><?= $copyHtml['copy-20'] ?></p>
-                    <?php require __DIR__ . '/partials/occasions.tpl'; ?>
-                </div>
-            </section>
             <section class="section space dark-mode" id="space" aria-labelledby="space-title">
                 <div class="container space__inner">
                     <div class="space__copy">
@@ -142,9 +134,13 @@
                         </ul></nav><?php endif; ?>
                     </div>
                     <div class="site-footer__contacts" <?= visualManagedAttributes('contacts', $visualPreview) ?>>
-                        <div><h2 class="site-footer__title">Загляните к нам</h2><address><?= e($contacts['city']) ?>,<br><?= e($contacts['street']) ?></address><?php if ($contacts['map_url']): ?><a class="text-link" href="<?= e($contacts['map_url']) ?>" target="_blank" rel="noopener noreferrer">На карте<span class="sr-only"> (откроется в новой вкладке)</span></a><?php endif; ?></div>
+                        <div><h2 class="site-footer__title">Наш адрес</h2><address><?= e($contacts['city']) ?>,<br><?= e($contacts['street']) ?></address><a class="text-link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах<span class="sr-only"> (откроется в новой вкладке)</span></a></div>
                         <div><h2 class="site-footer__title">Часы работы</h2><p><?= e($hours['weekly']) ?><br><?= e($hours['today']) ?></p></div>
                         <div><h2 class="site-footer__title">Телефон</h2><p><?= e($contacts['phone']) ?></p></div>
+                    </div>
+                    <div class="site-footer__location">
+                <div class="site-footer__map"><iframe class="site-footer__map-frame" src="<?= e($map['embed']) ?>" width="1200" height="400" loading="lazy" title="<?= $map['overview'] ? 'Карта Екатеринбурга' : 'Карта: ' . e($map['address']) ?>" referrerpolicy="no-referrer"></iframe></div>
+                <?php if ($map['overview']): ?><p class="site-footer__caption">На карте показан Екатеринбург. Точное расположение кофейни требует уточнения.</p><?php endif; ?>
                     </div>
                 </div>
                 <div class="site-footer__bottom">

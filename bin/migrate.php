@@ -67,6 +67,14 @@ try {
         }
         $pdo->exec('INSERT INTO schema_version VALUES(4)');
     }
+    if (!$pdo->query('SELECT COUNT(*) FROM schema_version WHERE version=5')->fetchColumn()) {
+        foreach (listRecords('navigation') as $link) {
+            if ($link['target'] === '#contacts' && $link['name'] === 'Контакты') {
+                $link['name'] = 'Как добраться'; saveRecord('navigation', $link['id'], $link);
+            }
+        }
+        $pdo->exec('INSERT INTO schema_version VALUES(5)');
+    }
     $pdo->commit();
     echo "Миграции выполнены. Существующие данные сохранены.\n";
 } catch (Throwable $error) {

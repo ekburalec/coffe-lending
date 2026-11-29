@@ -217,7 +217,7 @@
             },
             {
                 "id": "nav-3",
-                "name": "Контакты",
+                "name": "Как добраться",
                 "target": "#contacts",
                 "sort_order": 3,
                 "visible": 1

@@ -33,7 +33,7 @@ async (page) => {
     const noJs = await page.context().browser().newContext({javaScriptEnabled: false});
     const plain = await noJs.newPage();
     await plain.goto(base + '/');
-    if (await plain.locator('[data-product]').count() !== 12 || await plain.locator('[data-occasion-panel]:visible').count() !== 3) throw new Error('Public no-JS content regressed');
+    if (await plain.locator('[data-product]').count() !== 12 || await plain.locator('[data-occasion-panel]').count() !== 0) throw new Error('Public no-JS content regressed');
     if (await plain.locator('[data-visual-text],[data-visual-image]').count()) throw new Error('Editor metadata leaked to public');
     await noJs.close();
     return 'PASS: keyboard editing/photo activation, focus restoration, visible file errors, mobile dialog, logout guard, preview semantics, public no-JS';

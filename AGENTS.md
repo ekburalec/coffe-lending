@@ -245,6 +245,7 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
 | [docs/modules/orders.md](docs/modules/orders.md) | Оформление и серверные заказы |
 | [docs/modules/admin-orders.md](docs/modules/admin-orders.md) | Список, карточка и канбан заказов |
 | [docs/modules/visual-editor.md](docs/modules/visual-editor.md) | Верхняя панель на сайте после входа, inline-ввод, форматирование, фото/alt и просмотр |
@@ -266,7 +267,7 @@ dist/                    ← результат сборки, не в git, ру�
 | [docs/modules/admin-content.md](docs/modules/admin-content.md) | Редакторы и валидация данных админки |
 | [docs/modules/images.md](docs/modules/images.md) | Проверка загрузок и WebP 1x/2x |
 | [docs/modules/social-links.md](docs/modules/social-links.md) | Редактор соцсетей: названия, URL и видимость; SVG-иконки и заглушки |
-| [docs/modules/occasions.md](docs/modules/occasions.md) | Выбор повода, доступные вкладки и рекомендации из каталога |
+| [docs/modules/occasions.md](docs/modules/occasions.md) | Удалённый 29.11.2026 блок поводов (историческая документация) |
 | [docs/modules/reviews.md](docs/modules/reviews.md) | Слайдер, фото и демо-отзывы, управление отзывами и FAQ |
 | [docs/modules/admin-character-count.md](docs/modules/admin-character-count.md) | Подсказки и счётчики символов SEO-форм |
 | [docs/modules/seo.md](docs/modules/seo.md) | SEO, Open Graph и актуальная JSON-LD-разметка |
@@ -278,6 +279,7 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/integrations/maps.md](docs/integrations/maps.md) | Карта по адресу и блок «Как добраться» |
 | [docs/integrations/smtp.md](docs/integrations/smtp.md) | Почта заказов, SMTP, Mailpit и очередь |
 | [docs/integrations/github-pages.md](docs/integrations/github-pages.md) | Ручная сборка PHP-артефакта GitHub Actions без публикации |
 | [docs/integrations/pwned-passwords.md](docs/integrations/pwned-passwords.md) | Необязательная серверная проверка HIBP по префиксу хеша, padding и отказ при сбое |

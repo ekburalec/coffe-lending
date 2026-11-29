@@ -1,0 +1,17 @@
+.menu-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; min-width: 0; }
+.menu-item__info { min-width: 0; }
+.menu-item__line { display: flex; align-items: baseline; gap: var(--space-2); min-height: var(--control-size); padding-block: var(--space-2); list-style: none; cursor: pointer; }
+.menu-item__line::-webkit-details-marker { display: none; }
+.menu-item__name { min-width: 0; color: var(--menu-item-color); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.menu-item__portion { flex-shrink: 0; font-size: var(--text-small); color: var(--menu-item-muted-color); white-space: nowrap; }
+.menu-item__leader { flex: 1 1 var(--space-3); min-width: var(--space-2); border-bottom: var(--line-width) dotted var(--menu-item-line-color); }
+.menu-item__price { flex-shrink: 0; font-weight: var(--weight-semibold); color: var(--menu-item-price-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.menu-item__disclosure { flex-shrink: 0; align-self: center; color: var(--menu-item-muted-color); }
+.menu-item__description { padding-block: var(--space-2) var(--space-4); font-size: var(--text-small); color: var(--menu-item-muted-color); }
+.menu-item__add { display: inline-flex; align-items: center; justify-content: center; width: var(--control-size); height: var(--control-size); border: var(--line-width) solid var(--menu-item-control-border); border-radius: var(--radius-pill); background: transparent; color: var(--menu-item-price-color); font-size: var(--text-price); cursor: pointer; }
+.menu-item__add:hover { background: var(--menu-item-hover-bg); color: var(--menu-item-hover-color); }
+.menu-item__add:active { background: var(--menu-item-active-bg); color: var(--menu-item-hover-color); }
+.menu-item__add:disabled { cursor: default; }
+.menu-item__line:focus-visible, .menu-item__add:focus-visible { outline: var(--focus-width) solid var(--page-focus-color); outline-offset: var(--focus-offset); }
+.menu-item__unavailable { max-width: var(--menu-unavailable-width); font-size: var(--text-small); color: var(--menu-item-muted-color); }
+@media (max-width: 639px) { .menu-item__line { flex-wrap: wrap; column-gap: var(--space-2); } .menu-item__name { flex-basis: 100%; } }

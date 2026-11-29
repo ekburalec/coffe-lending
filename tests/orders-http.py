@@ -160,6 +160,8 @@ def run():
             assert db.execute('SELECT total FROM orders').fetchone()[0] == 770
             assert 'data-order-board' in request('/admin/orders?board=1', opener=manager)[1]
             assert request('/admin/orders/move', dict(csrf=admin_csrf, id=1, version=3, status='processing'), manager)[0] == 200
+            assert request('/admin/orders/move', dict(csrf=admin_csrf, id=1, version=4, status='courier'), manager)[0] == 409
+            assert db.execute('SELECT status FROM orders WHERE id=1').fetchone()[0] == 'processing'
             assert request('/admin/orders/count', opener=manager)[0] == 200
             with socketserver.TCPServer(('127.0.0.1', 0), SMTP) as smtp:
                 threading.Thread(target=smtp.serve_forever, daemon=True).start()

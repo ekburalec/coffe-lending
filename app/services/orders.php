@@ -12,12 +12,12 @@ function orderSettings(): array
 function orderStatusLabels(): array
 {
     return ['new' => 'Новый', 'contacted' => 'Связались с клиентом', 'processing' => 'В обработке',
-        'courier' => 'Передан курьеру', 'ready' => 'Готов к выдаче', 'delivered' => 'Доставлен', 'collected' => 'Выдан', 'cancelled' => 'Отменён'];
+        'ready' => 'Готов', 'courier' => 'Передан курьеру', 'delivered' => 'Доставлен', 'collected' => 'Выдан', 'cancelled' => 'Отменён'];
 }
 
 function orderPath(string $receiving): array
 {
-    return $receiving === 'delivery' ? ['new', 'contacted', 'processing', 'courier', 'delivered'] : ['new', 'contacted', 'processing', 'ready', 'collected'];
+    return $receiving === 'delivery' ? ['new', 'contacted', 'processing', 'ready', 'courier', 'delivered'] : ['new', 'contacted', 'processing', 'ready', 'collected'];
 }
 
 function orderHoursFor(DateTimeImmutable $day): ?array

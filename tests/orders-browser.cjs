@@ -27,6 +27,8 @@ async page => {
     }
     await page.goto(base + '/admin/orders');
     await page.getByRole('link', {name: 'Доска', exact: true}).click();
+    const columns = await page.locator('[data-order-column]').evaluateAll(nodes => nodes.map(node => node.dataset.orderColumn));
+    if (columns.indexOf('ready') >= columns.indexOf('courier')) throw new Error('Ready must precede courier');
     if (await page.locator('#orders-receiving').inputValue() !== '') throw new Error('Default board must show both receiving methods');
     if (!await page.locator(`[data-order-card="${id}"]`).isVisible()) throw new Error('Pickup missing from default board');
     await page.locator(`[data-order-card="${id}"]`).dragTo(page.locator('[data-order-column="contacted"]'));
@@ -55,7 +57,7 @@ async page => {
     await dragTo('processing');
     await Promise.all([
         page.waitForNavigation(),
-        page.locator(`[data-order-card="${id}"]`).getByRole('button', {name: 'Перевести в «Готов к выдаче»'}).click()
+        page.locator(`[data-order-card="${id}"]`).getByRole('button', {name: 'Перевести в «Готов»'}).click()
     ]);
     await dragTo('collected');
     if (await page.locator(`[data-order-card="${id}"]`).getAttribute('draggable') !== 'false') throw new Error('Finished order draggable');
@@ -64,10 +66,10 @@ async page => {
         if (await page.locator('[data-order-board]').evaluate(el => el.scrollWidth > el.clientWidth)) throw new Error('Board horizontal scrollbar ' + width);
     }
     await page.goto(base + '/admin/orders?board=1');
-    for (const status of ['courier', 'delivered']) {
+    for (const status of ['ready', 'courier', 'delivered']) {
         await Promise.all([
             page.waitForNavigation(),
-            page.locator('[data-order-card="1"]').getByRole('button', {name: status === 'courier' ? 'Перевести в «Передан курьеру»' : 'Перевести в «Доставлен»'}).click()
+            page.locator('[data-order-card="1"]').getByRole('button', {name: status === 'ready' ? 'Перевести в «Готов»' : status === 'courier' ? 'Перевести в «Передан курьеру»' : 'Перевести в «Доставлен»'}).click()
         ]);
         if (!await page.locator(`[data-order-column="${status}"] [data-order-card="1"]`).isVisible()) throw new Error('Delivery stage missing: ' + status);
     }

@@ -53,3 +53,23 @@ checkOrder((bool) orderSettings()['enabled'] === !is_file(APP_ROOT . '/config/re
 saveSettings('orders', $settingsBefore);
 checkOrder(orderQuote(['beans-250' => 1], 'pickup')['scheduled_allowed'], 'New beans can be ordered');
 echo "PASS: 23:59:59 accepted, midnight closed, local demo gate, beans checkout\n";
+
+foreach (['delivery', 'pickup'] as $receiving) {
+    $flow = insertOrder($customer, orderQuote(['americano' => 2], $receiving), $receiving, bin2hex(random_bytes(32)));
+    foreach (['contacted', 'processing'] as $next) {
+        changeOrderStatus($flow, $next); $flow = findOrder((int) $flow['id']);
+    }
+    try {
+        changeOrderStatus($flow, $receiving === 'delivery' ? 'courier' : 'collected');
+        throw new RuntimeException('Ready was skipped');
+    } catch (InvalidArgumentException $expected) {}
+    checkOrder(findOrder((int) $flow['id'])['status'] === 'processing', 'Rejected skip leaves status unchanged');
+    changeOrderStatus($flow, 'ready'); $flow = findOrder((int) $flow['id']);
+    checkOrder(!editableOrder($flow), 'Ready order contents stay locked');
+    foreach ($receiving === 'delivery' ? ['courier', 'delivered'] : ['collected'] as $next) {
+        changeOrderStatus($flow, $next); $flow = findOrder((int) $flow['id']);
+    }
+    checkOrder($flow['finished_at'] !== null, 'Both paths complete');
+}
+checkOrder(orderStatusLabels()['ready'] === 'Готов', 'Shared ready label');
+echo "PASS: shared ready stage, no skipping, pickup/delivery completion, contents locked\n";

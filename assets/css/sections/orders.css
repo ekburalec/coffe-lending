@@ -11,6 +11,7 @@
 .orders__advance { width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); white-space: normal; }
 @media (min-width: 1280px) {
     .orders__board { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
+    .orders__board--delivery { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .orders__board--combined { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 @media print { .orders__screen, .admin__header, .admin__sidebar { display: none; } .admin__workspace { display: block; } }

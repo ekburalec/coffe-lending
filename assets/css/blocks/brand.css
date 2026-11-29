@@ -1,5 +1,6 @@
 .brand {
     display: inline-flex;
+    cursor: pointer;
     flex-direction: column;
     color: var(--brand-color);
     text-decoration: none;

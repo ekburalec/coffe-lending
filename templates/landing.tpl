@@ -77,12 +77,7 @@
                             На странице оформления можно выбрать товары и без JavaScript.
                         </p></noscript>
                     <?php require __DIR__ . '/partials/catalog.tpl'; ?>
-<div class="menu__footer">
-                        <p class="section__note" data-content-key="copy-17" <?= visualTextAttributes('copy-17', $visualPreview) ?>><?= $copyHtml['copy-17'] ?></p>
-                        <button class="text-link text-link--button" type="button" data-order-open aria-haspopup="dialog" aria-controls="order" hidden>
-                            Посмотреть состав заказа
-                        </button>
-                    </div>
+
                 </div>
             </section>
             <section class="section section--surface occasions" id="occasions" aria-labelledby="occasions-title" data-occasions>
@@ -208,7 +203,7 @@
                     </div>
                 </div>
                 <div class="order-preview__more" data-order-more hidden>
-                    <form method="post" action="/checkout" data-order-checkout><input type="hidden" name="csrf" value="<?= e($orderCsrf) ?>"><input type="hidden" name="action" value="cart"><span data-checkout-inputs hidden></span><button class="btn btn--primary" type="submit">Перейти к оформлению</button></form>
+                    <form method="post" action="/checkout" data-order-checkout><input type="hidden" name="csrf" value="<?= e($orderCsrf) ?>"><input type="hidden" name="action" value="cart"><span data-checkout-inputs hidden></span><button class="btn btn--primary" type="submit">Оформить заказ</button></form>
                     <a class="text-link" href="#menu" data-order-dismiss>Добавить ещё что-нибудь</a>
                 </div>
                 <p class="order-preview__notice">

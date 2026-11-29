@@ -12,6 +12,7 @@ checkOrder(insertOrder($customer, $q, 'pickup', $key)['id'] === $order['id'], 'I
 changeOrderStatus($order, 'contacted');
 try { changeOrderStatus($order, 'contacted'); throw new RuntimeException('No conflict'); } catch (DomainException $expected) {}
 $order = findOrder((int) $order['id']);
+try { changeOrderStatus($order, 'cancelled'); throw new RuntimeException('Cancellation without reason'); } catch (InvalidArgumentException $expected) {}
 try { changeOrderStatus($order, 'courier'); throw new RuntimeException('Wrong receiving path'); } catch (InvalidArgumentException $expected) {}
 changeOrderStatus($order, 'cancelled', 'Тестовая отмена');
 checkOrder(findOrder((int) $order['id'])['status'] === 'cancelled', 'Cancellation');
@@ -39,4 +40,6 @@ checkOrder(!orderQuote(['americano' => 1, 'cappuccino' => 1], 'pickup')['schedul
 saveRecord('products', 'americano', $snapshot);
 [$deliveryCustomer, $deliveryErrors] = validateOrderCustomer(['first_name' => 'Тест', 'phone' => '+79001234567'], 'delivery');
 checkOrder(isset($deliveryErrors['street'], $deliveryErrors['house']), 'Delivery requires address');
+try { orderQuote(['americano' => 0], 'pickup'); throw new RuntimeException('Empty order accepted'); } catch (InvalidArgumentException $expected) {}
+checkOrder(str_starts_with(orderMailDate('2026-11-14T09:00'), 'Сб, 14 ноября 2026, 09:00'), 'Absolute mail date');
 echo "PASS: hours, future dates, closed hours, changed prices, snapshots, beans, mixed cart, address\n";

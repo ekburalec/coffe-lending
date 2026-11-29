@@ -1,6 +1,22 @@
 <?php
 declare(strict_types=1);
 
+function orderRollbackRequired(string $path): bool
+{
+    if (!ordersInstalled()) return false;
+    $current = database()->query('SELECT token,version FROM orders')->fetchAll();
+    if (!$current) return false;
+    $copy = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $copy->exec('PRAGMA query_only=ON');
+    if (!$copy->query("SELECT name FROM sqlite_master WHERE type='table' AND name='orders'")->fetchColumn()) return true;
+    $query = $copy->prepare('SELECT version FROM orders WHERE token=?');
+    foreach ($current as $order) {
+        $query->execute([$order['token']]); $version = $query->fetchColumn();
+        if ($version === false || (int) $version < (int) $order['version']) return true;
+    }
+    return false;
+}
+
 function validateRestoredOrders(PDO $pdo): void
 {
     foreach ($pdo->query('SELECT * FROM orders') as $order) {

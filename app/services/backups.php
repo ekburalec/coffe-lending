@@ -192,7 +192,6 @@ function stageBackupArchive(string $source, string $stage): array
 
 function restoreBackup(array $file): string
 {
-    if (ordersInstalled() && database()->query('SELECT COUNT(*) FROM orders')->fetchColumn() && postText('confirm_orders_rollback') !== '1') throw new InvalidArgumentException('Копия заменит и заказы. Отметьте отдельное подтверждение полного отката заказов.');
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || ($file['size'] ?? 0) > 200 * 1024 * 1024) throw new InvalidArgumentException('Загрузите копию до 200 МБ (лимит PHP может быть меньше).');
     $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     if (!in_array($extension, ['sqlite', 'zip'], true)) throw new InvalidArgumentException('Нужен файл .sqlite или .zip.');
@@ -203,6 +202,7 @@ function restoreBackup(array $file): string
         if ($extension === 'zip') $media = stageBackupArchive($file['tmp_name'], $stage);
         elseif (!copy($file['tmp_name'], $stage . '/site.sqlite')) throw new RuntimeException('Не удалось подготовить БД.');
         validateBackupDatabase($stage . '/site.sqlite', $media);
+        if (orderRollbackRequired($stage . '/site.sqlite') && postText('confirm_orders_rollback') !== '1') throw new InvalidArgumentException('В текущей базе есть заказы или изменения новее копии. Отметьте «Понимаю, что пропадут заказы».');
         // Все изменения защищены эксклюзивным application.lock в index.php.
         $safety = createBackup(true, true);
         pruneAutomaticBackups($safety);

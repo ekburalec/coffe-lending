@@ -119,6 +119,16 @@ function orderNewCount(): int
     return ordersInstalled() ? (int) database()->query("SELECT COUNT(*) FROM orders WHERE status='new'")->fetchColumn() : 0;
 }
 
+function latestOrderId(): int
+{
+    return ordersInstalled() ? (int) database()->query('SELECT COALESCE(MAX(id),0) FROM orders')->fetchColumn() : 0;
+}
+
+function ordersRevision(): string
+{
+    return ordersInstalled() ? hash('sha256', json_encode(database()->query('SELECT id,version,status FROM orders ORDER BY id')->fetchAll())) : '';
+}
+
 function orderRateLimit(string $ip): void
 {
     $key = hash('sha256', $ip);

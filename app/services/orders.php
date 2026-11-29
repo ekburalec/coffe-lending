@@ -71,6 +71,7 @@ function orderAcceptsTime(string $requested, bool $scheduledAllowed, ?DateTimeIm
 
 function changeOrderStatus(array $order, string $next, string $reason = '', bool $correction = false): void
 {
+    if ($next === 'cancelled' && trim($reason) === '') throw new InvalidArgumentException('Укажите причину отмены заказа.');
     $path = orderPath($order['receiving']);
     if (!in_array($next, [...$path, 'cancelled'], true) || $next === $order['status']) throw new InvalidArgumentException('Недопустимый переход.');
     $terminal = in_array($order['status'], ['delivered', 'collected', 'cancelled'], true);

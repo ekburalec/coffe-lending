@@ -62,6 +62,7 @@ function landingData(): array
     $products = [];
     $categories = [];
     foreach (listRecords('categories', true) as $category) {
+        if ($category['id'] === 'merch') continue;
         $category['products'] = array_values(array_filter(listRecords('products', true), fn (array $product): bool => $product['category'] === $category['id']));
         foreach ($category['products'] as $product) $products[] = $product;
         $categories[] = $category;

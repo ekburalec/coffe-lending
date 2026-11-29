@@ -12,9 +12,15 @@ function adminOrdersController(): void
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!validCsrf()) { http_response_code(403); $errors['_form'] = 'Форма устарела.'; }
         else try {
-            if (!$order || (int) postText('version') !== (int) $order['version']) throw new DomainException('Заказ изменён. Обновите страницу.');
+            if (!$order || (int) postText('version') !== (int) $order['version']) throw new DomainException('Заказ уже изменён. Текущий статус: ' . ($order ? orderStatusLabels()[$order['status']] : 'заказ не найден') . '. Обновите страницу.');
             $action = postText('action');
-            if ($action === 'status') changeOrderStatus($order, postText('status'), postText('reason'), postText('correction') === '1');
+            if ($action === 'status') {
+                if (postText('status') === 'cancelled') throw new InvalidArgumentException('Используйте форму отмены с причиной.');
+                changeOrderStatus($order, postText('status'), postText('reason'), postText('correction') === '1');
+            } elseif ($action === 'cancel') {
+                if (postText('cancel_confirm') !== '1') throw new InvalidArgumentException('Подтвердите отмену заказа.');
+                changeOrderStatus($order, 'cancelled', postText('reason'));
+            }
             elseif ($action === 'note') {
                 if ($order['anonymized'] || postText('note') === '' || mb_strlen(postText('note')) > 1000) throw new InvalidArgumentException('Укажите заметку до 1000 символов.');
                 $nextContact = postText('next_contact');
@@ -47,7 +53,8 @@ function adminOrdersController(): void
         foreach ($products as $product) if (!isset($productRows[$product['id']])) $productRows[$product['id']] = ['product_id' => $product['id'], 'name' => $product['name'], 'quantity' => 0, 'price' => $product['price'], 'comment' => ''];
         $mailRows = orderMailRows($id);
         $canEdit = editableOrder($order);
-        adminPage($order['number'], 'order', compact('order', 'fields', 'errors', 'statuses', 'productRows', 'mailRows', 'canEdit'));
+        $canCancel = !$order['anonymized'] && !in_array($order['status'], ['cancelled', 'delivered', 'collected'], true);
+        adminPage($order['number'], 'order', compact('order', 'fields', 'errors', 'statuses', 'productRows', 'mailRows', 'canEdit', 'canCancel'));
         return;
     }
     $filter = [];
@@ -78,7 +85,7 @@ function adminOrderCountController(): void
 {
     requireAdmin();
     header('Content-Type: application/json');
-    echo json_encode(['count' => orderNewCount(), 'time' => date('H:i:s')]);
+    echo json_encode(['count' => orderNewCount(), 'latest' => latestOrderId(), 'revision' => ordersRevision(), 'time' => date('H:i:s')]);
 }
 
 function adminOrderMoveController(): void
@@ -88,7 +95,8 @@ function adminOrderMoveController(): void
     if (!validCsrf()) { http_response_code(403); echo json_encode(['error' => 'Форма устарела. Обновите страницу.']); return; }
     try {
         $order = findOrder((int) postText('id'));
-        if (!$order || (int) $order['version'] !== (int) postText('version')) throw new DomainException('Заказ изменён. Обновите доску.');
+        if (!$order || (int) $order['version'] !== (int) postText('version')) throw new DomainException('Заказ уже изменён. Текущий статус: ' . ($order ? orderStatusLabels()[$order['status']] : 'заказ не найден') . '. Обновите доску.');
+        if (postText('status') === 'cancelled') throw new InvalidArgumentException('Отмените заказ через диалог с причиной в карточке.');
         changeOrderStatus($order, postText('status'));
         echo json_encode(['version' => $order['version'] + 1]);
     } catch (InvalidArgumentException|DomainException $error) { http_response_code(409); echo json_encode(['error' => $error->getMessage()], JSON_UNESCAPED_UNICODE); }

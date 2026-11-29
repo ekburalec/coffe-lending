@@ -15,8 +15,8 @@ function adminSmtpController(): void
                 if (postText('password') !== '') $config['password'] = postText('password');
                 foreach (['username', 'password'] as $key) if (strlen($config[$key]) > 1000) throw new InvalidArgumentException('Параметры авторизации слишком длинные.');
                 if (!filter_var($config['from'], FILTER_VALIDATE_EMAIL) || !filter_var($config['manager'], FILTER_VALIDATE_EMAIL) || !preg_match('/^[a-zA-Z0-9.-]{1,253}$/D', $config['host']) || !in_array($config['security'], ['none', 'tls', 'starttls'], true) || !ctype_digit((string) $config['port']) || (int) $config['port'] < 1 || (int) $config['port'] > 65535) throw new InvalidArgumentException('Проверьте SMTP и адреса.');
-                $path = appConfig('data_dir') . '/smtp.json'; $temp = $path . '.tmp';
-                if (file_put_contents($temp, json_encode($config, JSON_THROW_ON_ERROR), LOCK_EX) === false) throw new RuntimeException('Cannot save SMTP');
+                $path = mailConfigPath(); $temp = $path . '.tmp';
+                if (file_put_contents($temp, "<?php\nreturn " . var_export($config, true) . ";\n", LOCK_EX) === false) throw new RuntimeException('Cannot save SMTP');
                 chmod($temp, 0600); if (!rename($temp, $path)) throw new RuntimeException('Cannot save SMTP');
                 $notice = 'Настройки сохранены.';
             }

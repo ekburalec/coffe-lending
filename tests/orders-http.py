@@ -45,7 +45,7 @@ class SMTP(socketserver.StreamRequestHandler):
 
 def run():
     with tempfile.TemporaryDirectory(prefix='coffee-orders-') as directory:
-        env = dict(os.environ, APP_DATA_DIR=directory, APP_UPLOAD_DIR=str(Path(directory) / 'media'), APP_PASSWORD_HIBP='0')
+        env = dict(os.environ, APP_DATA_DIR=directory, APP_UPLOAD_DIR=str(Path(directory) / 'media'), APP_PASSWORD_HIBP='0', APP_MAIL_CONFIG=str(Path(directory) / 'mail.php'))
 
         def php(*args, input=None):
             result = subprocess.run(['php', '-d', 'extension=zip', '-d', 'extension=gd', *args], cwd=ROOT, env=env, input=input, text=True, capture_output=True)
@@ -132,7 +132,9 @@ def run():
             base = dict(csrf=admin_csrf, version='1', action='status', status='contacted')
             assert request('/admin/orders?id=1', base, manager)[0] == 200
             assert request('/admin/orders?id=1', base, manager)[0] == 409
+            assert 'Текущий статус: Связались с клиентом' in request('/admin/orders?id=1', base, manager)[1]
             assert db.execute('SELECT version FROM orders').fetchone()[0] == 2
+            assert request('/admin/orders?id=1', dict(csrf=admin_csrf, version=2, action='cancel', cancel_confirm=1, reason=''), manager)[0] == 422
             edit = dict(csrf=admin_csrf, version='2', action='edit', first_name='Тест', phone='+79001234567', street='Ленина', house='2', email='client@example.test', **{'quantities[americano]': '3'})
             assert request('/admin/orders?id=1', edit, manager)[0] == 200
             assert db.execute('SELECT total FROM orders').fetchone()[0] == 770
@@ -147,6 +149,13 @@ def run():
                 assert db.execute("SELECT COUNT(*) FROM order_mail_queue WHERE state='sent'").fetchone()[0] == 2
                 php('bin/send-order-mail.php')
                 assert len(SMTP.messages) == 2
+                mail_form = dict(csrf=admin_csrf, action='save', preset='custom', host='127.0.0.1', port=smtp.server_address[1], security='none', username='', password='qa-config-secret', manager='manager@example.test', **{'from': 'coffee@example.test'})
+                assert request('/admin/smtp', mail_form, manager)[0] == 200
+                assert Path(directory, 'mail.php').is_file()
+                assert 'qa-config-secret' not in request('/admin/smtp', opener=manager)[1]
+                assert request('/admin/smtp', dict(csrf=admin_csrf, action='test'), manager)[0] == 200
+                assert len(SMTP.messages) == 3
+                Path(directory, 'mail.php').unlink()
                 smtp.shutdown()
             # SMTP failure leaves order intact and increments retry counter.
             db.execute("UPDATE order_mail_queue SET state='pending',next_attempt=0"); db.commit()
@@ -154,8 +163,11 @@ def run():
             php('bin/send-order-mail.php')
             assert db.execute('SELECT COUNT(*) FROM orders').fetchone()[0] == 1
             assert db.execute('SELECT MAX(attempts) FROM order_mail_queue').fetchone()[0] == 2
+            assert db.execute("SELECT COUNT(*) FROM order_events WHERE actor='system'").fetchone()[0] >= 1
             snapshot = php('-r', 'require "app/core/bootstrap.php"; $p=createBackup(false); validateBackupDatabase($p,[]); echo $p;').strip()
             backup = Path(snapshot).read_bytes()
+            assert b'qa-config-secret' not in backup
+            db.execute('UPDATE orders SET version=version+1'); db.commit()
             restore = dict(csrf=admin_csrf, action='restore', confirm_restore=1)
             assert request('/admin/backups', restore, manager, {'backup': backup})[0] == 422
             restore['confirm_orders_rollback'] = 1

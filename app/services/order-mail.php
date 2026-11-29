@@ -4,8 +4,25 @@ declare(strict_types=1);
 function smtpSettings(): array
 {
     $path = appConfig('data_dir') . '/smtp.json';
+    $privatePath = mailConfigPath();
+    $values = is_file($privatePath) ? require $privatePath : (is_file($path) ? json_decode(file_get_contents($path), true, 16, JSON_THROW_ON_ERROR) : []);
     return array_merge(['host' => '127.0.0.1', 'port' => 1025, 'security' => 'none', 'username' => '', 'password' => '',
-        'from' => 'coffee@example.test', 'manager' => 'manager@example.test'], is_file($path) ? json_decode(file_get_contents($path), true, 16, JSON_THROW_ON_ERROR) : []);
+        'from' => 'coffee@example.test', 'manager' => 'manager@example.test'], $values);
+}
+
+function mailConfigPath(): string
+{
+    return getenv('APP_MAIL_CONFIG') ?: APP_ROOT . '/config/mail.php';
+}
+
+function orderMailDate(string $value): string
+{
+    if ($value === '') return 'По готовности, после подтверждения менеджером';
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value);
+    if (!$date) return 'Время уточнит менеджер';
+    $days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    $months = [1 => 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return $days[(int) $date->format('w')] . ', ' . $date->format('j') . ' ' . $months[(int) $date->format('n')] . ' ' . $date->format('Y') . ', ' . $date->format('H:i');
 }
 
 function smtpRead($socket, array $codes): void
@@ -69,12 +86,14 @@ function processOrderMail(): int
             $config = smtpSettings();
             $recipient = $job['recipient_kind'] === 'manager' ? $config['manager'] : $order['customer']['email'];
             $body = 'Заказ ' . $order['number'] . ' получен. Сумма: ' . rubles($order['total']) . ".\nМенеджер подтвердит состав и получение. Онлайн-оплаты нет.\n";
+            $body .= 'Получение: ' . orderMailDate($order['agreed_at'] ?: $order['requested_at']) . ".\n";
             foreach ($order['items'] as $item) $body .= $item['name'] . ' × ' . $item['quantity'] . "\n";
             sendSmtpMail($config, $recipient, 'Заказ ' . $order['number'] . ' — Вкусный повод', $body);
             completeOrderMail((int) $job['id']); $sent++;
         } catch (Throwable $error) {
             $attempts = (int) $job['attempts'] + 1;
             failOrderMail((int) $job['id'], $attempts);
+            orderEvent((int) $order['id'], 'Ошибка отправки письма ' . ($job['recipient_kind'] === 'manager' ? 'менеджеру' : 'клиенту') . ': SMTP недоступен или отклонил письмо. Попытка ' . $attempts, 'system');
         }
     }
     return $sent;

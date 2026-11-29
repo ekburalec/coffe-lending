@@ -5,6 +5,7 @@ function adminFields(array $definitions, array $values, array $errors = [], stri
 {
     $fields = [];
     foreach ($definitions as $name => $field) {
+        $field['wide'] = $field['wide'] ?? in_array($name, ['street', 'comment', 'requested_at'], true);
         $field['name'] = $name;
         $field['id'] = $prefix . '-' . $name;
         $field['error_id'] = 'error-' . $prefix . '-' . $name;

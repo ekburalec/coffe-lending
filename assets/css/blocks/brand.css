@@ -8,6 +8,7 @@
     max-width: 100%;
 }
 .brand__name {
+    cursor: pointer;
     font-family: var(--font-heading);
     font-size: var(--brand-size);
     font-weight: var(--weight-semibold);

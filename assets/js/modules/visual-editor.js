@@ -348,6 +348,7 @@ export function initVisualEditor() {
             for (const element of managedElements) {
                 rememberAttributes(element);
                 element.classList.add('visual-editor__managed');
+                if (element.closest('a')) element.classList.add('visual-editor__managed--link');
             }
             for (const element of [...textElements, ...mirrors]) {
                 const id = element.dataset.visualText || element.dataset.visualMirror;

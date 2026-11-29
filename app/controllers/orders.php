@@ -5,6 +5,9 @@ function checkoutController(): void
 {
     startAdminSession();
     $settings = orderSettings();
+    $availability = empty($settings['enabled']) ? $settings['pause_message'] : '';
+    if ($availability === '') try { orderAcceptsTime('', false); }
+    catch (InvalidArgumentException $error) { $availability = $error->getMessage(); }
     $errors = []; $quote = null;
     $customer = $_SESSION['order_customer'] ?? [];
     $receiving = $_SESSION['order_receiving'] ?? 'pickup';
@@ -62,7 +65,7 @@ function checkoutController(): void
     $fields = adminFields($definitions, $customer, $errors, 'checkout');
     render('checkout', ['title' => 'Оформление заказа', 'csrf' => $_SESSION['csrf'], 'requestKey' => $_SESSION['order_key'],
         'quote' => $quote, 'products' => $products, 'quantities' => $quantities, 'comments' => $comments, 'receiving' => $receiving,
-        'pickupAddress' => getSettings('contacts')['street'], 'fields' => $fields, 'errors' => $errors, 'settings' => $settings]);
+        'pickupAddress' => getSettings('contacts')['street'], 'fields' => $fields, 'errors' => $errors, 'settings' => $settings, 'availability' => $availability]);
 }
 
 function orderSuccessController(): void
@@ -70,7 +73,15 @@ function orderSuccessController(): void
     startAdminSession();
     $order = findOrder((int) ($_SESSION['last_order_id'] ?? 0));
     if (!$order || !in_array($order['token'], $_SESSION['order_tokens'] ?? [], true)) { http_response_code(404); render('error', ['title' => 'Заказ не найден', 'message' => 'Вернитесь к меню.']); return; }
-    render('order-success', ['order' => $order]);
+    $publicStatus = in_array($order['status'], ['new', 'contacted', 'processing'], true) ? 'В обработке' : orderStatusLabels()[$order['status']];
+    $contacts = getSettings('contacts');
+    $address = $order['receiving'] === 'pickup' ? $contacts['city'] . ', ' . $contacts['street'] : implode(', ', array_filter([
+        $contacts['city'], $order['customer']['street'] ?? '', $order['customer']['house'] ?? '',
+        empty($order['customer']['apartment']) ? '' : 'кв. ' . $order['customer']['apartment']
+    ]));
+    $receivingTime = $order['agreed_at'] ?: $order['requested_at'];
+    $receivingTime = $receivingTime ? orderMailDate($receivingTime) : 'По готовности';
+    render('order-success', compact('order', 'publicStatus', 'address', 'receivingTime'));
 }
 
 function privacyController(): void

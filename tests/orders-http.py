@@ -110,6 +110,9 @@ def run():
             assert request('/checkout', bad)[0] == 422
             status, html, _ = request('/checkout', post)
             assert status == 200 and 'VP-000001' in html, html
+            assert 'Статус заявки:' in html and 'В обработке' in html and 'id="order-summary"' in html
+            assert 'Американо' in html and 'Ленина' in html and '580 ₽' in html
+            assert '<form' not in html and 'Вернуться в кофейню' in html
             assert request('/checkout', post)[0] == 200
             assert db.execute('SELECT COUNT(*) FROM orders').fetchone()[0] == 1
             customer = json.loads(db.execute('SELECT customer FROM orders').fetchone()[0])
@@ -120,6 +123,18 @@ def run():
             limited_post = dict(post, request_key=field(limited_html, 'request_key'), fingerprint=field(limited_html, 'fingerprint'))
             assert request('/checkout', limited_post)[0] == 429
             db.execute('DELETE FROM order_attempts'); db.commit()
+            saved_hours = db.execute("SELECT id,payload FROM records WHERE kind='hours'").fetchall()
+            for hour_id, payload in saved_hours:
+                closed_hours = json.loads(payload); closed_hours['closed'] = 1
+                db.execute("UPDATE records SET payload=? WHERE kind='hours' AND id=?", (json.dumps(closed_hours), hour_id))
+            db.commit()
+            closed_page = request('/checkout')[1]
+            assert 'checkout-availability' in closed_page and 'кофейня закрыта' in closed_page
+            assert 'disabled aria-describedby="checkout-availability"' in closed_page
+            assert request('/checkout', limited_post)[0] == 422
+            for hour_id, payload in saved_hours:
+                db.execute("UPDATE records SET payload=? WHERE kind='hours' AND id=?", (payload, hour_id))
+            db.commit()
             assert db.execute('SELECT COUNT(*) FROM orders').fetchone()[0] == 1
             stranger = urllib.request.build_opener()
             assert request('/order-success', opener=stranger)[0] == 404

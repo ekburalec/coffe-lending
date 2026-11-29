@@ -69,7 +69,7 @@ function orderAcceptsTime(string $requested, bool $scheduledAllowed, ?DateTimeIm
     if (!$hours || !empty($hours['closed'])) throw new InvalidArgumentException('В этот день кофейня закрыта.');
     $start = $target->setTime((int) substr($hours['opens'], 0, 2), (int) substr($hours['opens'], 3, 2));
     $end = $target->setTime((int) substr($hours['closes'], 0, 2), (int) substr($hours['closes'], 3, 2))->modify('-' . (int) $settings['cutoff'] . ' minutes');
-    if ($target < $start || $target >= $end) throw new InvalidArgumentException('Выберите время приёма в рабочие часы, с учётом времени до закрытия.');
+    if ($target < $start || $target >= $end) throw new InvalidArgumentException(($requested === '' ? 'Приём заказов сейчас закрыт.' : 'Выбранное время вне часов приёма.') . ' Часы приёма: ' . $start->format('H:i') . '–' . $end->format('H:i') . '.');
 }
 
 function changeOrderStatus(array $order, string $next, string $reason = '', bool $correction = false): void

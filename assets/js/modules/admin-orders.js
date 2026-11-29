@@ -31,7 +31,7 @@ export function initAdminOrders() {
         board.replaceChildren(...fresh.childNodes);
         board.dataset.revision = fresh.dataset.revision;
         board.dataset.csrf = fresh.dataset.csrf;
-        board.querySelectorAll('[data-order-card]').forEach(card => { card.draggable = true; });
+        board.querySelectorAll('[data-order-card]').forEach(card => { card.draggable = Boolean(card.dataset.nextStatus); });
         if (focusedHref) [...board.querySelectorAll('a')].find(link => link.getAttribute('href') === focusedHref)?.focus();
     }
     if (count) {
@@ -58,21 +58,34 @@ export function initAdminOrders() {
         document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     }
     if (!board) return;
-    board.querySelectorAll('[data-order-card]').forEach(card => { card.draggable = true; });
+    board.querySelectorAll('[data-order-card]').forEach(card => { card.draggable = Boolean(card.dataset.nextStatus); });
     board.addEventListener('dragstart', event => {
         dragged = event.target.closest('[data-order-card]');
-        if (dragged) event.dataTransfer.setData('text/plain', dragged.dataset.orderCard);
+        if (!dragged?.dataset.nextStatus) { dragged = null; event.preventDefault(); return; }
+        event.dataTransfer.setData('text/plain', dragged.dataset.orderCard);
     });
     board.addEventListener('dragend', () => { dragged = null; });
-    board.addEventListener('dragover', event => { if (event.target.closest('[data-order-column]')) event.preventDefault(); });
-    board.addEventListener('drop', async event => {
+    board.addEventListener('dragover', event => {
+        if (dragged && event.target.closest('[data-order-column]')?.dataset.orderColumn === dragged.dataset.nextStatus) event.preventDefault();
+    });
+    board.addEventListener('drop', event => {
         event.preventDefault();
         const column = event.target.closest('[data-order-column]');
         const card = dragged;
         if (!card || !column || card.parentElement === column || busy) return;
+        if (column.dataset.orderColumn !== card.dataset.nextStatus) return;
+        moveCard(card, column.dataset.orderColumn);
+    });
+    board.addEventListener('submit', event => {
+        if (!event.target.matches('[data-order-advance]')) return;
+        event.preventDefault();
+        const card = event.target.closest('[data-order-card]');
+        if (card?.dataset.nextStatus && !busy) moveCard(card, card.dataset.nextStatus);
+    });
+    async function moveCard(card, status) {
         const form = new FormData();
         form.set('csrf', board.dataset.csrf); form.set('id', card.dataset.orderCard);
-        form.set('version', card.dataset.version); form.set('status', column.dataset.orderColumn);
+        form.set('version', card.dataset.version); form.set('status', status);
         busy = true; board.setAttribute('aria-busy', 'true');
         try {
             const response = await fetch('/admin/orders/move', {method: 'POST', body: form});
@@ -82,5 +95,5 @@ export function initAdminOrders() {
             window.location.reload();
         } catch (error) { notify(error.message); }
         finally { busy = false; dragged = null; board.setAttribute('aria-busy', 'false'); }
-    });
+    }
 }

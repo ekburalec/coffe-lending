@@ -1,14 +1,18 @@
 .orders__filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-4); margin-block: var(--space-5); }
 .orders__filters label { min-width: 0; flex: 1 1 var(--orders-filter-width); }
 .orders__list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-.orders__card { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--orders-border); border-radius: var(--radius-sm); background: var(--orders-card-bg); overflow-wrap: anywhere; }
+.orders__card { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--orders-border); border-radius: var(--radius-sm); background: var(--orders-card-bg); overflow-wrap: anywhere; font-size: var(--text-small); }
 .orders__card[draggable="true"] { cursor: grab; }
-.orders__board { display: flex; gap: var(--space-4); overflow-x: auto; padding-bottom: var(--space-4); }
-.orders__column { flex: 1 0 var(--orders-column-width); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-3); background: var(--orders-column-bg); }
+.orders__board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--orders-column-width)), 1fr)); gap: var(--space-4); align-items: start; }
+.orders__column { min-width: 0; min-height: var(--orders-column-min-height); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-3); background: var(--orders-column-bg); }
 .orders__column h2 { font-size: var(--text-lead); }
 .orders__panel { margin-block: var(--space-5); padding: var(--space-4); border: 1px solid var(--orders-border); }
 .orders__counter { font-variant-numeric: tabular-nums; }
-@media (max-width: 639px) { .orders__board { flex-direction: column; } .orders__column { flex-basis: auto; } }
+.orders__advance { width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); white-space: normal; }
+@media (min-width: 1280px) {
+    .orders__board { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
+    .orders__board--combined { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
 @media print { .orders__screen, .admin__header, .admin__sidebar { display: none; } .admin__workspace { display: block; } }
 
 .orders__cancel-dialog { width: min(var(--admin-login-width), calc(100% - var(--space-6))); margin: auto; padding: var(--space-5); border: var(--line-width) solid var(--orders-border); border-radius: var(--radius-md); background: var(--orders-card-bg); color: var(--page-color); }

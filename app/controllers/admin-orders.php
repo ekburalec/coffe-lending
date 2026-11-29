@@ -64,10 +64,15 @@ function adminOrdersController(): void
     $board = isset($_GET['board']);
     $columns = [];
     if ($board) {
-        $boardStatuses = $filter['receiving'] !== '' ? orderPath($filter['receiving']) : array_values(array_unique([...orderPath('delivery'), ...orderPath('pickup')]));
+        $boardStatuses = $filter['receiving'] !== '' ? orderPath($filter['receiving']) : array_values(array_intersect(array_keys($statuses), [...orderPath('delivery'), ...orderPath('pickup')]));
         foreach ($boardStatuses as $status) {
-            if (in_array($status, ['delivered', 'collected'], true)) continue;
             $columns[$status] = searchOrders(array_merge($filter, ['status' => $status]), 1, 50, true);
+            foreach ($columns[$status]['rows'] as &$row) {
+                $path = orderPath($row['receiving']);
+                $position = array_search($row['status'], $path, true);
+                $row['next_status'] = $position === false ? '' : ($path[$position + 1] ?? '');
+            }
+            unset($row);
         }
     }
     $result = searchOrders($filter, $page);

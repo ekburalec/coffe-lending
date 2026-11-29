@@ -457,6 +457,7 @@
     --checkout-notice-bg: var(--color-surface);
     --orders-filter-width: 180px;
     --orders-column-width: 260px;
+    --orders-column-min-height: 200px;
     --orders-border: var(--color-line);
     --orders-card-bg: var(--color-card);
     --orders-column-bg: var(--color-surface);

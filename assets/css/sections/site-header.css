@@ -67,6 +67,7 @@
 }
 .site-header__order {
     padding: 0;
+    transition: color var(--transition-fast);
     border: 0;
     background: transparent;
     color: inherit;
@@ -87,6 +88,10 @@
     border: var(--line-width) solid currentColor;
     border-radius: var(--radius-pill);
     font-variant-numeric: tabular-nums;
+}
+.site-header__order:hover,
+.site-header__order:focus-visible {
+    color: var(--site-header-order-hover-color);
 }
 .site-header__toggle {
     display: inline-grid;

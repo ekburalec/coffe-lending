@@ -12,6 +12,7 @@ import { initReviewsCarousel } from './modules/reviews-carousel.js';
 import { initSocialLinks } from './modules/social-links.js';
 import { initFaq } from './modules/faq.js';
 import { initCatalogAccordion } from './modules/catalog-accordion.js';
+import { initScrollReveal } from './modules/scroll-reveal.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotify();
@@ -27,4 +28,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initSocialLinks();
     initFaq();
     initCatalogAccordion();
+    initScrollReveal();
 });

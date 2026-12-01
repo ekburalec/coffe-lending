@@ -84,6 +84,16 @@
     --space-10: 128px;
 }
 
+/* scroll-reveal */
+:root {
+    --scroll-reveal-duration: 600ms;
+    --scroll-reveal-easing: ease-in-out;
+}
+.dark-mode {
+    --scroll-reveal-duration: 600ms;
+    --scroll-reveal-easing: ease-in-out;
+}
+
 /* page */
 :root {
     --page-bg: var(--color-bg);
@@ -115,9 +125,11 @@
 /* brand */
 :root {
     --brand-color: var(--color-heading);
+    --brand-hover-color: var(--color-accent);
 }
 .dark-mode {
     --brand-color: var(--color-dark-text);
+    --brand-hover-color: var(--color-dark-accent);
 }
 
 /* skip-link */
@@ -203,6 +215,7 @@
     --site-header-bg: var(--color-card);
     --site-header-link-color: var(--color-text);
     --site-header-link-hover-color: var(--color-accent);
+    --site-header-order-hover-color: var(--color-accent);
     --site-header-border: var(--color-line);
     --site-header-count-updated-bg: var(--color-accent);
     --site-header-count-updated-color: var(--color-on-accent);
@@ -212,6 +225,7 @@
     --site-header-bg: var(--color-dark-surface);
     --site-header-link-color: var(--color-dark-text);
     --site-header-link-hover-color: var(--color-dark-accent);
+    --site-header-order-hover-color: var(--color-dark-accent);
     --site-header-border: var(--color-dark-line);
     --site-header-count-updated-bg: var(--color-dark-accent);
     --site-header-count-updated-color: var(--color-dark-bg);

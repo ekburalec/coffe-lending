@@ -1,5 +1,5 @@
 <section class="section reviews" id="reviews" aria-labelledby="reviews-title" data-reviews>
-    <div class="container">
+    <div class="container scroll-reveal" data-scroll-reveal>
         <div class="reviews__header">
             <div><h2 class="section__title" id="reviews-title" <?= visualTextAttributes('reviews-title', $visualPreview) ?>><?= $copyHtml['reviews-title'] ?></h2>
             <?php if ($rating['value'] !== '' && $rating['source'] && (int) $rating['count'] > 0): ?><p class="reviews__rating" <?= visualManagedAttributes('rating', $visualPreview) ?>>Рейтинг <strong><?= e($rating['value']) ?></strong> из 5 · оценок: <?= e($rating['count']) ?>. <a class="text-link" href="<?= e($rating['source']) ?>" target="_blank" rel="noopener noreferrer">Источник рейтинга<span class="sr-only"> (откроется в новой вкладке)</span></a></p><?php endif; ?></div>

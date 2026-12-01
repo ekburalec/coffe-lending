@@ -3,9 +3,14 @@
     cursor: pointer;
     flex-direction: column;
     color: var(--brand-color);
+    transition: color var(--transition-fast);
     text-decoration: none;
     flex-shrink: 0;
     max-width: 100%;
+}
+.brand:hover,
+.brand:focus-visible {
+    color: var(--brand-hover-color);
 }
 .brand__name {
     cursor: pointer;

@@ -64,7 +64,7 @@
             </section>
             <section class="section menu" id="menu" aria-labelledby="menu-title" data-catalog>
                 <div class="container">
-                    <div class="menu__intro">
+                    <div class="menu__intro scroll-reveal" data-scroll-reveal>
                         <div>
                             <p class="section__eyebrow" data-content-key="copy-7" <?= visualTextAttributes('copy-7', $visualPreview) ?>><?= $copyHtml['copy-7'] ?></p>
                             <h2 class="section__title" id="menu-title" data-order-menu-focus tabindex="-1" data-content-key="copy-8" <?= visualTextAttributes('copy-8', $visualPreview) ?>><?= $copyHtml['copy-8'] ?></h2>
@@ -83,7 +83,7 @@
                 </div>
             </section>
             <section class="section space dark-mode" id="space" aria-labelledby="space-title">
-                <div class="container space__inner">
+                <div class="container space__inner scroll-reveal" data-scroll-reveal>
                     <div class="space__copy">
                         <p class="section__eyebrow" data-content-key="copy-30" <?= visualTextAttributes('copy-30', $visualPreview) ?>><?= $copyHtml['copy-30'] ?></p>
                         <h2 class="section__title" id="space-title" data-content-key="copy-31" <?= visualTextAttributes('copy-31', $visualPreview) ?>><?= $copyHtml['copy-31'] ?></h2>
@@ -102,7 +102,7 @@
                 </div>
             </section>
             <section class="section section--surface delivery" id="delivery" aria-labelledby="delivery-title">
-                <div class="container">
+                <div class="container scroll-reveal" data-scroll-reveal>
                     <p class="section__eyebrow" data-content-key="copy-35" <?= visualTextAttributes('copy-35', $visualPreview) ?>><?= $copyHtml['copy-35'] ?></p>
                     <h2 class="section__title" id="delivery-title" data-content-key="copy-36" <?= visualTextAttributes('copy-36', $visualPreview) ?>><?= $copyHtml['copy-36'] ?></h2>
                     <p class="section__lead" data-content-key="copy-37" <?= visualTextAttributes('copy-37', $visualPreview) ?>><?= $copyHtml['copy-37'] ?></p>

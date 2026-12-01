@@ -22,9 +22,9 @@ async page => {
  results.push('Smooth card expansion and both label rotations with intermediate frames');
  const tea=page.locator('[aria-controls="catalog-panel-tea"]');
  await tea.hover();await page.waitForTimeout(250);
- const hover=await tea.locator('.menu__category-label').evaluate(n=>({color:getComputedStyle(n).color,underline:getComputedStyle(n).textDecorationColor}));
- if(hover.color!=='rgb(237, 199, 158)'||hover.underline!==hover.color) throw Error('Brand hover '+JSON.stringify(hover));
- results.push('Caramel hover and underline match dark navigation');
+ const hover=await tea.locator('.menu__category-label').evaluate(n=>({color:getComputedStyle(n).color,underline:getComputedStyle(n).textDecorationLine}));
+ if(hover.color!=='rgb(237, 199, 158)'||hover.underline!=='none') throw Error('Brand hover '+JSON.stringify(hover));
+ results.push('Caramel hover without underline');
  await page.mouse.move(0,0);
  for(const width of [1440,768,375,320]){
   await page.setViewportSize({width,height:1000});

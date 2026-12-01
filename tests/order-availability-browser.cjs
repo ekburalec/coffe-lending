@@ -21,7 +21,7 @@ async page => {
     state = {available: false, message: 'Приём заказов сейчас закрыт.', refresh_after: 250};
     await guest.waitForFunction(() => document.querySelector('[data-order-preview]').dataset.orderAvailable === '0');
     if (await guest.locator('[data-order-add]:visible').count()) throw new Error('Plus still visible after closing');
-    if (!await guest.locator('[data-product="cappuccino"] summary').evaluate(el => el === document.activeElement)) throw new Error('Focus lost after hiding');
+    if (!await guest.locator('[data-product="cappuccino"] [data-product-focus]').evaluate(el => el === document.activeElement)) throw new Error('Focus lost after hiding');
     state = {available: true, message: '', refresh_after: 250};
     await guest.waitForFunction(() => document.querySelector('[data-order-preview]').dataset.orderAvailable === '1');
     fail = true;

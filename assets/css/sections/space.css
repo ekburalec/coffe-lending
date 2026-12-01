@@ -7,15 +7,24 @@
     margin-top: var(--space-5);
 }
 .space__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-    margin-block: var(--space-5);
-    color: var(--page-muted-color);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-6);
+    color: var(--space-fact-color);
     font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+}
+.space__fact {
+    padding-block: var(--space-3);
+    border-block: var(--line-width) solid var(--space-fact-border);
 }
 .space__visual {
     max-width: var(--interior-photo-width);
+}
+.space__copy > .text-link {
+    display: inline-flex;
+    margin-top: var(--space-5);
 }
 @media (min-width: 960px) {
     .space {

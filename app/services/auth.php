@@ -77,16 +77,16 @@ function validCsrf(): bool
 function adminPage(string $title, string $view, array $data = []): void
 {
     $sidebar = isset($_SESSION['admin']) ? adminNavigation() : [];
-    $sectionPanels = $view === 'backups' || ($view === 'editor' && ($data['key'] ?? '') === 'seo');
+    $sectionPanels = in_array($view, ['backups', 'smtp'], true) || ($view === 'editor' && ($data['key'] ?? '') === 'seo');
     $tabs = [];
     foreach ($sidebar as $group) if ($group['active'] && count($group['tabs']) > 1) $tabs = $group['tabs'];
     $hasAdmin = isset($_SESSION['admin']);
     $wideOrders = in_array($view, ['orders', 'order'], true);
     $orderContext = $wideOrders || $view === 'smtp' || ($data['key'] ?? '') === 'orders';
-    $topKeys = $orderContext ? ['home', 'visual-editor', 'orders', 'order-settings', 'smtp'] : ['home', 'visual-editor', 'orders'];
+    $topKeys = $orderContext ? ['home', 'visual-editor', 'orders', 'order-settings'] : ['home', 'visual-editor', 'orders'];
     $topNavigation = [];
     foreach ($topKeys as $topKey) foreach ($sidebar as $group) if ($group['key'] === $topKey) $topNavigation[] = $group;
-    $sidebar = array_values(array_filter($sidebar, fn ($group) => !in_array($group['key'], ['home', 'visual-editor', 'orders', 'order-settings', 'smtp'], true)));
+    $sidebar = array_values(array_filter($sidebar, fn ($group) => !in_array($group['key'], ['home', 'visual-editor', 'orders', 'order-settings'], true)));
     if ($wideOrders) $sidebar = [];
     $newOrderCount = $hasAdmin ? orderNewCount() : 0;
     render('admin/layout', array_merge($data, ['title' => $title, 'view' => $view, 'csrf' => $_SESSION['csrf'], 'adminBrand' => getSettings('contacts')['name'], 'sidebar' => $sidebar, 'tabs' => $tabs, 'sectionPanels' => $sectionPanels, 'hasAdmin' => $hasAdmin, 'wideOrders' => $wideOrders, 'topNavigation' => $topNavigation, 'newOrderCount' => $newOrderCount, 'latestOrderId' => $hasAdmin ? latestOrderId() : 0, 'ordersRevision' => $hasAdmin ? ordersRevision() : '']));

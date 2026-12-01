@@ -27,6 +27,11 @@ export function initOrderPreview() {
     const deliveryHint = root.querySelector('[data-order-delivery-hint]');
     const receivingOptions = [...root.querySelectorAll('[data-receiving]')];
     const counters = document.querySelectorAll('[data-order-counter]');
+    const openButton = document.querySelector('[data-order-open]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    counters.forEach((counter) => {
+        counter.addEventListener('animationend', () => counter.classList.remove('is-updated'));
+    });
     const fee = Number(root.dataset.deliveryFee);
     const threshold = Number(root.dataset.freeDeliveryFrom);
     const formatter = new Intl.NumberFormat('ru-RU', {
@@ -99,7 +104,19 @@ export function initOrderPreview() {
                   : root.dataset.messageChanged;
         notify(
             message.replace('{название}', product.name).replace('{количество}', product.quantity),
+            'info',
+            action === 'Add' && openButton ? {
+                label: root.dataset.labelOpenCart,
+                onClick: () => openButton.click(),
+            } : null,
         );
+        if (action === 'Add' && !reducedMotion.matches) {
+            counters.forEach((counter) => {
+                counter.classList.remove('is-updated');
+                void counter.offsetWidth;
+                counter.classList.add('is-updated');
+            });
+        }
         if (wasInOrder && product.quantity === 0) {
             const nextRow = rows.find((row) => !row.hidden);
             const nextControl = nextRow

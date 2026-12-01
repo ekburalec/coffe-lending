@@ -59,6 +59,7 @@ function insertOrder(array $customer, array $quote, string $receiving, string $k
         storeOrderItems($id, $quote['items']);
         orderEvent($id, 'Заказ получен', 'customer');
         foreach (['manager', 'customer'] as $kind) {
+            if (!smtpSettings()['enabled']) break;
             if ($kind === 'customer' && $customer['email'] === '') continue;
             $pdo->prepare('INSERT INTO order_mail_queue(order_id,recipient_kind) VALUES(?,?)')->execute([$id, $kind]);
         }

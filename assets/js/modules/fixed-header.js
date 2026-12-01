@@ -3,6 +3,10 @@ export function initFixedHeader() {
     const header = document.querySelector('[data-site-header]');
     const spacer = document.querySelector('[data-header-spacer]');
     if (!header || !spacer || !window.ResizeObserver) return;
+    const navigation = header.querySelector('[data-navigation]');
+    const toggle = header.querySelector('[data-navigation-toggle]');
+    const controls = header.querySelector('[data-header-controls]');
+    const panel = header.querySelector('[data-header-panel]');
 
     let heightRule;
     try {
@@ -18,7 +22,17 @@ export function initFixedHeader() {
 
     let previousHeight = 0;
     function syncHeight() {
-        const height = Math.ceil(header.getBoundingClientRect().height);
+        const headerBounds = header.getBoundingClientRect();
+        let height = Math.ceil(headerBounds.height);
+        // Мобильная навигация раскрывается поверх страницы. В потоке резервируем
+        // только строку управления: её высота не зависит от анимации списка.
+        if (toggle && !toggle.hidden && controls && panel) {
+            const visibleControls = [...controls.children].filter((element) => element !== navigation && !element.hidden && element.getClientRects().length);
+            const bottom = Math.max(...visibleControls.map((element) => element.getBoundingClientRect().bottom));
+            const controlsPadding = parseFloat(getComputedStyle(controls).paddingBottom);
+            const panelPadding = parseFloat(getComputedStyle(panel).paddingBottom);
+            height = Math.min(height, Math.ceil(bottom + header.scrollTop + controlsPadding + panelPadding - headerBounds.top));
+        }
         if (height === previousHeight) return;
         heightRule.style.setProperty('--site-header-height', `${height}px`);
         previousHeight = height;

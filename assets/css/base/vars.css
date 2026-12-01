@@ -65,6 +65,8 @@
     --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
     --transition-fast: 200ms var(--ease-out);
     --transition-base: 300ms var(--ease-out);
+    --disclosure-duration: 360ms;
+    --disclosure-easing: cubic-bezier(0.4, 0, 0.2, 1);
     --z-header: 20;
     --z-notify: 40;
     --z-skip: 50;
@@ -202,12 +204,17 @@
     --site-header-link-color: var(--color-text);
     --site-header-link-hover-color: var(--color-accent);
     --site-header-border: var(--color-line);
+    --site-header-count-updated-bg: var(--color-accent);
+    --site-header-count-updated-color: var(--color-on-accent);
+    --site-header-count-duration: 700ms;
 }
 .dark-mode {
     --site-header-bg: var(--color-dark-surface);
     --site-header-link-color: var(--color-dark-text);
     --site-header-link-hover-color: var(--color-dark-accent);
     --site-header-border: var(--color-dark-line);
+    --site-header-count-updated-bg: var(--color-dark-accent);
+    --site-header-count-updated-color: var(--color-dark-bg);
 }
 
 /* hero */
@@ -218,6 +225,27 @@
 .dark-mode {
     --hero-bg: var(--color-dark-bg);
     --hero-rule: var(--color-dark-line);
+}
+
+/* space */
+:root {
+    --space-fact-color: var(--color-accent);
+    --space-fact-border: var(--color-line);
+}
+.dark-mode {
+    --space-fact-color: var(--color-dark-accent);
+    --space-fact-border: var(--color-dark-line);
+}
+
+/* location */
+:root {
+    --location-bg: var(--color-bg);
+    --location-map-bg: var(--color-surface);
+    --location-map-height: clamp(320px, 45vw, 480px);
+}
+.dark-mode {
+    --location-bg: var(--color-dark-bg);
+    --location-map-bg: var(--color-dark-surface);
 }
 
 /* delivery */
@@ -287,10 +315,16 @@
     --notify-success-color: var(--color-bg);
     --notify-error-bg: #9d2b20;
     --notify-error-color: #fffbf5;
+    --notify-action-color: var(--color-dark-accent);
+    --notify-action-hover-color: var(--color-dark-text);
+    --notify-action-active-color: var(--color-dark-muted);
 }
 .dark-mode {
     --notify-bg: var(--color-dark-text);
     --notify-color: var(--color-dark-bg);
+    --notify-action-color: var(--color-accent);
+    --notify-action-hover-color: var(--color-accent-dark);
+    --notify-action-active-color: var(--color-heading);
 }
 
 /* admin: отдельная рабочая панель по согласованным референсам */
@@ -474,24 +508,40 @@
 /* menu lists */
 :root {
     --menu-category-bg: var(--color-surface);
+    --menu-category-title-size: clamp(1.75rem, 1.5rem + 0.75vw, 2.25rem);
+    --menu-category-toggle-color: var(--color-heading);
+    --menu-category-toggle-hover-color: var(--color-accent);
+    --menu-category-toggle-active-color: var(--color-accent-dark);
+    --menu-category-count-color: var(--color-text-muted);
+    --menu-category-count-border: var(--color-line);
     --menu-photo-width: 224px;
     --menu-unavailable-width: 76px;
     --menu-item-color: var(--color-heading);
     --menu-item-muted-color: var(--color-text-muted);
     --menu-item-line-color: var(--color-line);
     --menu-item-price-color: var(--color-accent);
+    --menu-item-more-color: var(--color-accent);
+    --menu-item-more-hover-color: var(--color-accent-dark);
+    --menu-item-more-active-color: var(--color-heading);
     --menu-item-control-border: var(--color-text-muted);
     --menu-item-hover-bg: var(--color-accent);
     --menu-item-active-bg: var(--color-accent-dark);
     --menu-item-hover-color: var(--color-on-accent);
-    --site-footer-map-height: 400px;
 }
 .dark-mode {
     --menu-category-bg: var(--color-dark-surface);
+    --menu-category-toggle-color: var(--color-dark-text);
+    --menu-category-toggle-hover-color: var(--color-dark-accent);
+    --menu-category-toggle-active-color: var(--color-dark-muted);
+    --menu-category-count-color: var(--color-dark-muted);
+    --menu-category-count-border: var(--color-dark-line);
     --menu-item-color: var(--color-dark-text);
     --menu-item-muted-color: var(--color-dark-muted);
     --menu-item-line-color: var(--color-dark-line);
     --menu-item-price-color: var(--color-dark-accent);
+    --menu-item-more-color: var(--color-dark-accent);
+    --menu-item-more-hover-color: var(--color-dark-text);
+    --menu-item-more-active-color: var(--color-dark-muted);
     --menu-item-control-border: var(--color-dark-muted);
     --menu-item-hover-bg: var(--color-dark-accent);
     --menu-item-active-bg: var(--color-dark-muted);

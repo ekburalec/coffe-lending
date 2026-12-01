@@ -3,25 +3,52 @@ declare(strict_types=1);
 
 function adminSmtpController(): void
 {
-    requireAdmin(); $errors = []; $notice = ''; $config = smtpSettings();
+    requireAdmin();
+    $errors = [];
+    $notice = '';
+    $config = smtpSettings();
+    $passwordSaved = $config['password'] !== '';
+    $presets = smtpPresets();
+    $preset = smtpPresetKey($config);
+    $testRecipient = $config['manager'];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!validCsrf()) { http_response_code(403); $errors['_form'] = 'Форма устарела.'; }
-        else try {
-            if (postText('action') === 'test') { sendSmtpMail($config, $config['manager'], 'Проверка почты — Вкусный повод', 'SMTP работает.'); $notice = 'Тестовое письмо отправлено.'; }
-            else {
-                $presets = ['mailpit' => ['host' => '127.0.0.1', 'port' => 1025, 'security' => 'none'], 'yandex' => ['host' => 'smtp.yandex.ru', 'port' => 465, 'security' => 'tls'], 'gmail' => ['host' => 'smtp.gmail.com', 'port' => 465, 'security' => 'tls']];
-                foreach (['host', 'port', 'security', 'username', 'from', 'manager'] as $key) $config[$key] = postText($key);
-                if (isset($presets[postText('preset')])) $config = array_merge($config, $presets[postText('preset')]);
-                if (postText('password') !== '') $config['password'] = postText('password');
-                foreach (['username', 'password'] as $key) if (strlen($config[$key]) > 1000) throw new InvalidArgumentException('Параметры авторизации слишком длинные.');
-                if (!filter_var($config['from'], FILTER_VALIDATE_EMAIL) || !filter_var($config['manager'], FILTER_VALIDATE_EMAIL) || !preg_match('/^[a-zA-Z0-9.-]{1,253}$/D', $config['host']) || !in_array($config['security'], ['none', 'tls', 'starttls'], true) || !ctype_digit((string) $config['port']) || (int) $config['port'] < 1 || (int) $config['port'] > 65535) throw new InvalidArgumentException('Проверьте SMTP и адреса.');
-                $path = mailConfigPath(); $temp = $path . '.tmp';
-                if (file_put_contents($temp, "<?php\nreturn " . var_export($config, true) . ";\n", LOCK_EX) === false) throw new RuntimeException('Cannot save SMTP');
-                chmod($temp, 0600); if (!rename($temp, $path)) throw new RuntimeException('Cannot save SMTP');
-                $notice = 'Настройки сохранены.';
+        if (!validCsrf()) {
+            http_response_code(403);
+            $errors['_form'] = 'Форма устарела. Обновите страницу.';
+        } else {
+            try {
+                $action = postText('action');
+                if ($action === 'test') {
+                    $testRecipient = postText('recipient');
+                    if (!filter_var($testRecipient, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Укажите корректный адрес получателя тестового письма.');
+                    sendSmtpMail($config, $testRecipient, 'Проверка почты — Вкусный повод', 'Почта настроена. Теперь можно проверить письма о тестовых заказах.');
+                    $notice = 'Тестовое письмо отправлено на ' . $testRecipient . '.';
+                } elseif ($action === 'save' || $action === 'preset') {
+                    $preset = postText('preset');
+                    if (!isset($presets[$preset])) throw new InvalidArgumentException('Выберите почтовый сервис.');
+                    foreach (['host', 'port', 'security', 'username', 'from', 'manager', 'from_name'] as $key) $config[$key] = postText($key);
+                    $config['enabled'] = postText('enabled') === '1';
+                    if ($action === 'preset') {
+                        if ($preset !== 'custom') $config = array_merge($config, $presets[$preset]['settings']);
+                        $notice = 'Параметры сервиса подставлены. Заполните остальные поля и сохраните настройки. Пароль при необходимости введите заново.';
+                    } else {
+                        if (postText('password') !== '') $config['password'] = postText('password');
+                        validateSmtpSettings($config, $preset);
+                        $config['preset'] = $preset;
+                        saveSmtpSettings($config);
+                        $passwordSaved = $config['password'] !== '';
+                        $notice = 'Настройки почты сохранены. Отправьте тестовое письмо, чтобы проверить.';
+                        $testRecipient = $config['manager'];
+                    }
+                } else {
+                    throw new InvalidArgumentException('Неизвестное действие.');
+                }
+            } catch (Throwable $error) {
+                http_response_code(422);
+                $errors['_form'] = $error instanceof InvalidArgumentException ? $error->getMessage() : 'Не удалось отправить письмо или сохранить настройки. Проверьте соединение и параметры почты.';
             }
-        } catch (Throwable $error) { http_response_code(422); $errors['_form'] = $error instanceof InvalidArgumentException ? $error->getMessage() : 'Не удалось отправить или сохранить. Проверьте соединение и настройки.'; }
+        }
     }
     unset($config['password']);
-    adminPage('Почта заказов', 'smtp', compact('config', 'errors', 'notice'));
+    adminPage('Почта', 'smtp', compact('config', 'errors', 'notice', 'presets', 'preset', 'passwordSaved', 'testRecipient'));
 }

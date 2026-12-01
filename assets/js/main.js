@@ -10,6 +10,8 @@ import { initOrderDrawer } from './modules/order-drawer.js';
 
 import { initReviewsCarousel } from './modules/reviews-carousel.js';
 import { initSocialLinks } from './modules/social-links.js';
+import { initFaq } from './modules/faq.js';
+import { initCatalogAccordion } from './modules/catalog-accordion.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotify();
@@ -23,4 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initOrderDrawer();
     initReviewsCarousel();
     initSocialLinks();
+    initFaq();
+    initCatalogAccordion();
 });

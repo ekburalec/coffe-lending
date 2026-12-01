@@ -138,3 +138,12 @@
 .admin__workspace--orders { display: block; max-width: none; }
 .admin__brand { cursor: pointer; }
 @media (max-width: 639px) { .admin__top-nav { order: 3; flex-basis: 100%; } .admin__top-link { padding-inline: var(--space-2); } }
+
+/* Почта использует палитру и контролы действующей темы админки. */
+.admin__mail-form { max-width: none; }
+.admin__mail-toggle { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); font-weight: var(--weight-semibold); }
+.admin__mail-toggle input { accent-color: var(--admin-button-bg); }
+.admin__mail-section { display: grid; gap: var(--space-5); min-width: 0; margin-top: var(--space-4); }
+.admin__mail-heading { padding-bottom: var(--space-3); border-bottom: var(--line-width) solid var(--admin-line); color: var(--admin-heading-color); font-size: var(--text-h3); }
+.admin__mail-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 599px) { .admin__mail-columns { grid-template-columns: minmax(0, 1fr); } }

@@ -6,13 +6,58 @@ function smtpSettings(): array
     $path = appConfig('data_dir') . '/smtp.json';
     $privatePath = mailConfigPath();
     $values = is_file($privatePath) ? require $privatePath : (is_file($path) ? json_decode(file_get_contents($path), true, 16, JSON_THROW_ON_ERROR) : []);
-    return array_merge(['host' => '127.0.0.1', 'port' => 1025, 'security' => 'none', 'username' => '', 'password' => '',
+    return array_merge(['enabled' => true, 'from_name' => '', 'host' => '127.0.0.1', 'port' => 1025, 'security' => 'none', 'username' => '', 'password' => '',
         'from' => 'coffee@example.test', 'manager' => 'manager@example.test'], $values);
 }
 
 function mailConfigPath(): string
 {
     return getenv('APP_MAIL_CONFIG') ?: APP_ROOT . '/config/mail.php';
+}
+
+function smtpPresets(): array
+{
+    return [
+        'mailpit' => ['title' => 'Mailpit — тестирование заказов', 'hint' => 'Тестовая почта перед переносом на рабочий хостинг. Письма менеджеру и клиенту остаются в Mailpit и не уходят в реальные ящики. Запустите Mailpit локально; логин и пароль не нужны.', 'settings' => ['host' => '127.0.0.1', 'port' => 1025, 'security' => 'none']],
+        'yandex' => ['title' => 'Яндекс Почта', 'hint' => 'Логин — полный адрес почты. Используйте пароль приложения для почтового клиента. Адрес отправителя должен совпадать с логином.', 'settings' => ['host' => 'smtp.yandex.ru', 'port' => 465, 'security' => 'tls']],
+        'gmail' => ['title' => 'Gmail', 'hint' => 'Логин — адрес Gmail. Используйте пароль приложения; для него требуется двухэтапная аутентификация. Адрес отправителя должен совпадать с логином.', 'settings' => ['host' => 'smtp.gmail.com', 'port' => 465, 'security' => 'tls']],
+        'custom' => ['title' => 'Свой SMTP-сервер', 'hint' => 'Укажите параметры вашего почтового сервиса. Для удалённого сервера необходимо шифрование SSL/TLS или STARTTLS.', 'settings' => []],
+    ];
+}
+
+function smtpPresetKey(array $config): string
+{
+    if (isset($config['preset'], smtpPresets()[$config['preset']])) return $config['preset'];
+    foreach (smtpPresets() as $key => $preset) {
+        if ($key !== 'custom' && $config['host'] === $preset['settings']['host'] && (int) $config['port'] === $preset['settings']['port'] && $config['security'] === $preset['settings']['security']) return $key;
+    }
+    return 'custom';
+}
+
+function validateSmtpSettings(#[SensitiveParameter] array $config, string $preset): void
+{
+    foreach (['from', 'manager'] as $key) {
+        if (!filter_var($config[$key], FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Проверьте адрес отправителя и e-mail менеджера.');
+    }
+    if (!preg_match('/^[a-zA-Z0-9.-]{1,253}$/D', $config['host']) || !in_array($config['security'], ['none', 'tls', 'starttls'], true) || !ctype_digit((string) $config['port']) || (int) $config['port'] < 1 || (int) $config['port'] > 65535) throw new InvalidArgumentException('Проверьте SMTP-сервер, порт и шифрование.');
+    if ($config['security'] === 'none' && !in_array($config['host'], ['127.0.0.1', 'localhost'], true)) throw new InvalidArgumentException('Без шифрования разрешён только локальный почтовый сервер.');
+    foreach (['username', 'password'] as $key) {
+        if (strlen($config[$key]) > 1000) throw new InvalidArgumentException('Параметры авторизации слишком длинные.');
+    }
+    if (mb_strlen($config['from_name']) > 100 || preg_match('/[\r\n\x00]/', $config['from_name'])) throw new InvalidArgumentException('Имя отправителя — до 100 символов, без переносов строк.');
+    if (in_array($preset, ['yandex', 'gmail'], true)) {
+        if (!filter_var($config['username'], FILTER_VALIDATE_EMAIL) || $config['password'] === '') throw new InvalidArgumentException('Укажите полный адрес почты и пароль приложения.');
+        if (strcasecmp($config['username'], $config['from']) !== 0) throw new InvalidArgumentException('Для выбранного сервиса адрес отправителя должен совпадать с логином.');
+    }
+}
+
+function saveSmtpSettings(#[SensitiveParameter] array $config): void
+{
+    $path = mailConfigPath();
+    $temp = $path . '.tmp';
+    if (file_put_contents($temp, "<?php\nreturn " . var_export($config, true) . ";\n", LOCK_EX) === false) throw new RuntimeException('Cannot save SMTP');
+    chmod($temp, 0600);
+    if (!rename($temp, $path)) throw new RuntimeException('Cannot save SMTP');
 }
 
 function orderMailDate(string $value): string
@@ -69,7 +114,8 @@ function sendSmtpMail(#[SensitiveParameter] array $config, string $recipient, st
         smtpWrite($socket, 'MAIL FROM:<' . $config['from'] . '>'); smtpRead($socket, [250]);
         smtpWrite($socket, 'RCPT TO:<' . $recipient . '>'); smtpRead($socket, [250, 251]);
         smtpWrite($socket, 'DATA'); smtpRead($socket, [354]);
-        $message = 'From: <' . $config['from'] . ">\r\nTo: <" . $recipient . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822)
+        $senderName = ($config['from_name'] ?? '') !== '' ? '=?UTF-8?B?' . base64_encode($config['from_name']) . '?= ' : '';
+        $message = 'From: ' . $senderName . '<' . $config['from'] . ">\r\nTo: <" . $recipient . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822)
             . "\r\nMessage-ID: <" . bin2hex(random_bytes(16)) . "@coffee.local>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body), 76, "\r\n");
         smtpWrite($socket, $message . '.'); smtpRead($socket, [250]);
         smtpWrite($socket, 'QUIT');
@@ -78,12 +124,14 @@ function sendSmtpMail(#[SensitiveParameter] array $config, string $recipient, st
 
 function processOrderMail(): int
 {
+    if (!smtpSettings()['enabled']) return 0;
     $jobs = pendingOrderMail(); $sent = 0;
     foreach ($jobs as $job) {
         $order = findOrder((int) $job['order_id']);
         if (!$order || $order['anonymized']) { discardOrderMail((int) $job['id']); continue; }
         try {
             $config = smtpSettings();
+            if (!$config['enabled']) break;
             $recipient = $job['recipient_kind'] === 'manager' ? $config['manager'] : $order['customer']['email'];
             $body = 'Заказ ' . $order['number'] . ' получен. Сумма: ' . rubles($order['total']) . ".\nМенеджер подтвердит состав и получение. Онлайн-оплаты нет.\n";
             $body .= 'Получение: ' . orderMailDate($order['agreed_at'] ?: $order['requested_at']) . ".\n";

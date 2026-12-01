@@ -19,7 +19,10 @@ async (page) => {
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Footer overflow at ' + width);
     }
     await page.setViewportSize({width: 1440, height: 1000});
-    await footer.locator('.site-footer__map-frame').scrollIntoViewIfNeeded();
+    if (await footer.locator('iframe').count()) throw new Error('Map must be outside footer');
+    if (await footer.getByRole('link', {name: /Открыть в Яндекс Картах/}).count()) throw new Error('Removed map link remains');
+    if (!await footer.locator('.site-footer__inner > :nth-child(3)').getByRole('heading', {name: 'Часы работы'}).count() || !await footer.locator('.site-footer__inner > :nth-child(3)').getByRole('heading', {name: 'Телефон'}).count()) throw new Error('Hours and phone must be in third column');
+    await footer.scrollIntoViewIfNeeded();
     await footer.screenshot({path: 'var/footer-three-columns.png'});
     if (errors.length) throw new Error(errors.join('\n'));
     return 'PASS: three-column footer, five honest social placeholders and responsive layouts';

@@ -246,6 +246,9 @@ dist/                    ← результат сборки, не в git, ру�
 | Документ | Что описывает |
 |----------|---------------|
 | [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
+| [docs/modules/catalog-accordion.md](docs/modules/catalog-accordion.md) | Категории аккордеоном на телефоне, открытый каталог на широком экране, фокус и якоря |
+| [docs/modules/faq.md](docs/modules/faq.md) | Плавное раскрытие native FAQ, клавиатура и уменьшение движения |
+| [docs/modules/notify.md](docs/modules/notify.md) | Уведомления с действием, таймаут и сохранение клавиатурного фокуса |
 | [docs/modules/order-availability.md](docs/modules/order-availability.md) | График до полуночи и автоматическая видимость кнопок добавления |
 | [docs/modules/customer-order-cancel.md](docs/modules/customer-order-cancel.md) | Клиентская отмена нового заказа с причиной и подтверждением |
 | [docs/modules/orders.md](docs/modules/orders.md) | Оформление и серверные заказы |
@@ -271,6 +274,7 @@ dist/                    ← результат сборки, не в git, ру�
 | [docs/modules/social-links.md](docs/modules/social-links.md) | Редактор соцсетей: названия, URL и видимость; SVG-иконки и заглушки |
 | [docs/modules/occasions.md](docs/modules/occasions.md) | Удалённый 29.11.2026 блок поводов (историческая документация) |
 | [docs/modules/reviews.md](docs/modules/reviews.md) | Слайдер, фото и демо-отзывы, управление отзывами и FAQ |
+| [docs/integrations/smtp.md](docs/integrations/smtp.md#раздел-почта-1-декабря-2026) | admin-mail.js: подстановка пресетов и состояние тестовой отправки |
 | [docs/modules/admin-character-count.md](docs/modules/admin-character-count.md) | Подсказки и счётчики символов SEO-форм |
 | [docs/modules/seo.md](docs/modules/seo.md) | SEO, Open Graph и актуальная JSON-LD-разметка |
 | [docs/modules/backups.md](docs/modules/backups.md) | Экспорт, пять автокопий, восстановление БД и фотографий |
@@ -282,7 +286,7 @@ dist/                    ← результат сборки, не в git, ру�
 | Документ | Что описывает |
 |----------|---------------|
 | [docs/integrations/maps.md](docs/integrations/maps.md) | Карта по адресу и блок «Как добраться» |
-| [docs/integrations/smtp.md](docs/integrations/smtp.md) | Почта заказов, SMTP, Mailpit и очередь |
+| [docs/integrations/smtp.md](docs/integrations/smtp.md) | Раздел «Почта», пресеты, тестовые заказы в Mailpit, переключатель писем и очередь |
 | [docs/integrations/github-pages.md](docs/integrations/github-pages.md) | Ручная сборка PHP-артефакта GitHub Actions без публикации |
 | [docs/integrations/pwned-passwords.md](docs/integrations/pwned-passwords.md) | Необязательная серверная проверка HIBP по префиксу хеша, padding и отказ при сбое |
 

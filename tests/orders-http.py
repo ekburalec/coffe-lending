@@ -171,12 +171,34 @@ def run():
                 assert db.execute("SELECT COUNT(*) FROM order_mail_queue WHERE state='sent'").fetchone()[0] == 2
                 php('bin/send-order-mail.php')
                 assert len(SMTP.messages) == 2
-                mail_form = dict(csrf=admin_csrf, action='save', preset='custom', host='127.0.0.1', port=smtp.server_address[1], security='none', username='', password='qa-config-secret', manager='manager@example.test', **{'from': 'coffee@example.test'})
+                mail_form = dict(csrf=admin_csrf, action='save', enabled='1', from_name='Вкусный повод', preset='custom', host='127.0.0.1', port=smtp.server_address[1], security='none', username='', password='qa-config-secret', manager='manager@example.test', **{'from': 'coffee@example.test'})
                 assert request('/admin/smtp', mail_form, manager)[0] == 200
                 assert Path(directory, 'mail.php').is_file()
                 assert 'qa-config-secret' not in request('/admin/smtp', opener=manager)[1]
-                assert request('/admin/smtp', dict(csrf=admin_csrf, action='test'), manager)[0] == 200
+                assert request('/admin/smtp', dict(csrf=admin_csrf, action='test', recipient='another@example.test'), manager)[0] == 200
                 assert len(SMTP.messages) == 3
+                assert b'To: <another@example.test>' in SMTP.messages[-1]
+                assert b'From: =?UTF-8?B?' in SMTP.messages[-1]
+                mail_html = request('/admin/smtp', opener=manager)[1]
+                assert re.search(r'admin__nav-link[^>]*href="/admin/smtp"[^>]*aria-current="page"', mail_html)
+                assert 'Пароль сохранён' in mail_html
+                assert request('/admin/smtp', dict(mail_form, csrf='invalid'), manager)[0] == 403
+                assert request('/admin/smtp', dict(csrf=admin_csrf, action='test', recipient='bad'), manager)[0] == 422
+                assert len(SMTP.messages) == 3
+                assert request('/admin/smtp', dict(mail_form, security='none', host='example.test'), manager)[0] == 422
+                assert request('/admin/smtp', dict(mail_form, preset='yandex', username='sender@example.test'), manager)[0] == 422
+                assert request('/admin/smtp', dict(mail_form, enabled='0', password=''), manager)[0] == 200
+                assert php('-r', "require 'app/core/bootstrap.php'; echo smtpSettings()['password'];") == 'qa-config-secret'
+                # При выключенных письмах worker не расходует попытки; тестовое письмо доступно.
+                db.execute("UPDATE order_mail_queue SET state='pending',attempts=0"); db.commit()
+                php('bin/send-order-mail.php')
+                assert len(SMTP.messages) == 3
+                assert db.execute('SELECT MAX(attempts) FROM order_mail_queue').fetchone()[0] == 0
+                assert request('/admin/smtp', dict(csrf=admin_csrf, action='test', recipient='test@example.test'), manager)[0] == 200
+                assert len(SMTP.messages) == 4
+                assert request('/admin/smtp', dict(mail_form, password=''), manager)[0] == 200
+                php('bin/send-order-mail.php')
+                assert len(SMTP.messages) == 6
                 Path(directory, 'mail.php').unlink()
                 smtp.shutdown()
             # SMTP failure leaves order intact and increments retry counter.

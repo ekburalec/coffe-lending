@@ -11,12 +11,22 @@ export function initNotify() {
 	getOrCreateContainer();
 }
 
-export function notify(message, type = 'info') {
+export function notify(message, type = 'info', action = null) {
 	const container = getOrCreateContainer();
-	const toast = createToast(message, type);
+	const toast = createToast(message, type, action);
 	container.appendChild(toast);
 
-	setTimeout(() => toast.remove(), NOTIFY_TIMEOUT);
+	let timeout;
+	function scheduleRemoval() {
+		clearTimeout(timeout);
+		if (toast.matches(':hover') || toast.contains(document.activeElement)) return;
+		timeout = setTimeout(() => toast.remove(), NOTIFY_TIMEOUT);
+	}
+	toast.addEventListener('mouseenter', () => clearTimeout(timeout));
+	toast.addEventListener('mouseleave', scheduleRemoval);
+	toast.addEventListener('focusin', () => clearTimeout(timeout));
+	toast.addEventListener('focusout', scheduleRemoval);
+	scheduleRemoval();
 }
 
 function getOrCreateContainer() {
@@ -32,10 +42,21 @@ function getOrCreateContainer() {
 	return container;
 }
 
-function createToast(message, type) {
+function createToast(message, type, action) {
 	const toast = document.createElement('div');
 	toast.className = `notify notify--${type}`;
 	toast.textContent = message;
 	toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+	if (action) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'notify__action';
+		button.textContent = action.label;
+		button.addEventListener('click', () => {
+			action.onClick();
+			toast.remove();
+		});
+		toast.appendChild(button);
+	}
 	return toast;
 }

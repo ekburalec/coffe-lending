@@ -13,7 +13,7 @@ export function initOrderAvailability() {
         root.dataset.orderAvailable = available ? '1' : '0';
         document.querySelectorAll('[data-order-add]').forEach(button => {
             if (!available && button === document.activeElement) {
-                button.closest('[data-product]')?.querySelector('summary')?.focus();
+                button.closest('[data-product]')?.querySelector('[data-product-focus]')?.focus({preventScroll: true});
             }
             button.hidden = !available;
         });

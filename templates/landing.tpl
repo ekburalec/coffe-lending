@@ -22,9 +22,9 @@
         <header class="site-header dark-mode" data-site-header>
             <?php if ($visualPreview): require __DIR__ . '/partials/visual-editor.tpl'; endif; ?>
             <?php require __DIR__ . '/partials/announcement.tpl'; ?>
-            <div class="site-header__panel">
+            <div class="site-header__panel" data-header-panel>
                 <div class="container">
-                    <div class="site-header__inner">
+                    <div class="site-header__inner" data-header-controls>
                         <a class="brand" href="#top">
                             <span <?= visualManagedAttributes('contacts', $visualPreview) ?> class="brand__name"><?= e($contacts['name']) ?></span>
                         </a>
@@ -62,7 +62,7 @@
                     </figure>
                 </div>
             </section>
-            <section class="section menu" id="menu" aria-labelledby="menu-title">
+            <section class="section menu" id="menu" aria-labelledby="menu-title" data-catalog>
                 <div class="container">
                     <div class="menu__intro">
                         <div>
@@ -71,7 +71,7 @@
                             <p class="section__lead" data-content-key="copy-9" <?= visualTextAttributes('copy-9', $visualPreview) ?>><?= $copyHtml['copy-9'] ?></p>
                         </div>
                     </div>
-                    <nav <?= visualManagedAttributes('categories', $visualPreview) ?> class="menu__categories" aria-label="Категории меню"><?php foreach ($categories as $category): ?><a class="text-link" href="#<?= e($category['id']) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav>
+                    <nav <?= visualManagedAttributes('categories', $visualPreview) ?> class="menu__categories" aria-label="Категории меню" data-catalog-links><?php foreach ($categories as $category): ?><a class="text-link" href="#<?= e($category['id']) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav>
                     <p class="menu__note" data-content-key="copy-13" <?= visualTextAttributes('copy-13', $visualPreview) ?>><?= $copyHtml['copy-13'] ?></p>
                     <p class="menu__note" role="status" data-order-availability-message <?= $orderAvailability['available'] ? 'hidden' : '' ?>><?= e($orderAvailability['message']) ?></p>
                     <noscript><p class="menu__note"><a href="/checkout">Выбрать товары и оформить заказ</a>.
@@ -86,14 +86,14 @@
                     <div class="space__copy">
                         <p class="section__eyebrow" data-content-key="copy-30" <?= visualTextAttributes('copy-30', $visualPreview) ?>><?= $copyHtml['copy-30'] ?></p>
                         <h2 class="section__title" id="space-title" data-content-key="copy-31" <?= visualTextAttributes('copy-31', $visualPreview) ?>><?= $copyHtml['copy-31'] ?></h2>
+                        <ul class="space__facts">
+                            <li class="space__fact" <?= visualTextAttributes('space-fact-1', $visualPreview) ?>><?= $copyHtml['space-fact-1'] ?></li>
+                            <li class="space__fact" <?= visualTextAttributes('space-fact-2', $visualPreview) ?>><?= $copyHtml['space-fact-2'] ?></li>
+                            <li class="space__fact" <?= visualTextAttributes('space-fact-3', $visualPreview) ?>><?= $copyHtml['space-fact-3'] ?></li>
+                        </ul>
                         <p class="section__lead" data-content-key="copy-32" <?= visualTextAttributes('copy-32', $visualPreview) ?>><?= $copyHtml['copy-32'] ?></p>
                         <p data-content-key="copy-33" <?= visualTextAttributes('copy-33', $visualPreview) ?>><?= $copyHtml['copy-33'] ?></p>
-                        <ul class="space__facts">
-                            <li <?= visualTextAttributes('space-fact-1', $visualPreview) ?>><?= $copyHtml['space-fact-1'] ?></li>
-                            <li <?= visualTextAttributes('space-fact-2', $visualPreview) ?>><?= $copyHtml['space-fact-2'] ?></li>
-                            <li <?= visualTextAttributes('space-fact-3', $visualPreview) ?>><?= $copyHtml['space-fact-3'] ?></li>
-                        </ul>
-                        <a class="text-link" href="#contacts" data-content-key="copy-34" <?= visualTextAttributes('copy-34', $visualPreview) ?>><?= $copyHtml['copy-34'] ?></a>
+                        <a class="text-link" href="#location" data-content-key="copy-34" <?= visualTextAttributes('copy-34', $visualPreview) ?>><?= $copyHtml['copy-34'] ?></a>
                     </div>
                     <figure class="space__visual media-frame">
                         <img class="media-frame__image" src="<?= e(assetUrl($images['image-1']['image'])) ?>" srcset="<?= e(assetUrl($images['image-1']['image']) . ' 1x, ' . assetUrl(str_replace('.webp', '@2x.webp', $images['image-1']['image'])) . ' 2x') ?>" width="720" height="450" alt="<?= e($images['image-1']['alt']) ?>" loading="lazy" data-image-key="image-1" <?= visualImageAttributes('image-1', $visualPreview) ?>>
@@ -109,6 +109,18 @@
 <p class="section__note delivery__note" data-content-key="copy-38" <?= visualTextAttributes('copy-38', $visualPreview) ?>><?= $copyHtml['copy-38'] ?></p>
                     <a class="text-link" href="#menu" data-content-key="copy-39" <?= visualTextAttributes('copy-39', $visualPreview) ?>><?= $copyHtml['copy-39'] ?></a>
                 </div>
+            </section>
+            <section class="location" id="location" aria-labelledby="location-title">
+                <div class="container location__heading">
+                    <div <?= visualManagedAttributes('contacts', $visualPreview) ?>>
+                        <h2 class="section__title" id="location-title">Как нас найти</h2>
+                        <address class="location__address"><?= e($map['address']) ?></address>
+                        <p class="location__hours"><?= e($hours['weekly']) ?>. <?= e($hours['today']) ?>.</p>
+                    </div>
+                    <a class="text-link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах<span class="sr-only"> (откроется в новой вкладке)</span></a>
+                </div>
+                <iframe class="location__map" src="<?= e($map['embed']) ?>" width="1200" height="480" loading="lazy" title="<?= $map['overview'] ? 'Карта Екатеринбурга' : 'Карта: ' . e($map['address']) ?>" referrerpolicy="no-referrer"></iframe>
+                <?php if ($map['overview']): ?><p class="container location__note">На карте показан Екатеринбург. Точное расположение кофейни требует уточнения.</p><?php endif; ?>
             </section>
             <?php require __DIR__ . '/partials/reviews.tpl'; ?>
             <?php if ($faq): ?><section class="section faq" id="faq" aria-labelledby="faq-title">
@@ -134,14 +146,13 @@
                         <?php foreach ($socialLinks as $social): ?><li><a class="site-footer__social-link" title="<?= e($social['name']) ?>" href="<?= e($social['url']) ?>" <?php if ($social['placeholder']): ?>data-social-placeholder data-message="<?= e('Ссылка «' . $social['name'] . '» пока не добавлена.') ?>"<?php else: ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>><svg class="site-footer__social-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="<?= e($social['icon']) ?>"></use></svg><span class="sr-only"><?= e($social['name']) ?><?= $social['placeholder'] ? ' (ссылка пока не добавлена)' : ' (откроется в новой вкладке)' ?></span></a></li><?php endforeach; ?>
                         </ul></nav><?php endif; ?>
                     </div>
-                    <div class="site-footer__contacts" <?= visualManagedAttributes('contacts', $visualPreview) ?>>
-                        <div><h2 class="site-footer__title">Наш адрес</h2><address><?= e($contacts['city']) ?>,<br><?= e($contacts['street']) ?></address><a class="text-link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах<span class="sr-only"> (откроется в новой вкладке)</span></a></div>
-                        <div><h2 class="site-footer__title">Часы работы</h2><p><?= e($hours['weekly']) ?><br><?= e($hours['today']) ?></p></div>
-                        <div><h2 class="site-footer__title">Телефон</h2><p><?= e($contacts['phone']) ?></p></div>
+                    <div class="site-footer__address" <?= visualManagedAttributes('contacts', $visualPreview) ?>>
+                        <h2 class="site-footer__title">Наш адрес</h2>
+                        <address><?= e($contacts['city']) ?>,<br><?= e($contacts['street']) ?></address>
                     </div>
-                    <div class="site-footer__location">
-                <div class="site-footer__map"><iframe class="site-footer__map-frame" src="<?= e($map['embed']) ?>" width="1200" height="400" loading="lazy" title="<?= $map['overview'] ? 'Карта Екатеринбурга' : 'Карта: ' . e($map['address']) ?>" referrerpolicy="no-referrer"></iframe></div>
-                <?php if ($map['overview']): ?><p class="site-footer__caption">На карте показан Екатеринбург. Точное расположение кофейни требует уточнения.</p><?php endif; ?>
+                    <div class="site-footer__contacts">
+                        <div <?= visualManagedAttributes('hours', $visualPreview) ?>><h2 class="site-footer__title">Часы работы</h2><p><?= e($hours['weekly']) ?><br><?= e($hours['today']) ?></p></div>
+                        <div <?= visualManagedAttributes('contacts', $visualPreview) ?>><h2 class="site-footer__title">Телефон</h2><p><?= e($contacts['phone']) ?></p></div>
                     </div>
                 </div>
                 <div class="site-footer__bottom">
@@ -150,7 +161,7 @@
                 </div>
             </div>
         </footer>
-        <dialog class="order-preview" id="order" aria-labelledby="order-title" data-order-preview data-order-available="<?= $orderAvailability['available'] ? '1' : '0' ?>" data-label-delivery="Доставка" data-label-pickup="Самовывоз" data-hint-pickup="Самовывоз без доплаты." data-hint-empty="Добавьте позиции, чтобы рассчитать доставку." data-hint-paid="<?= e($delivery['zone'] . ': ' . rubles((int) $delivery['fee']) . '.') ?>" data-hint-free="<?= e('Доставка бесплатная: сумма товаров от ' . rubles((int) $delivery['threshold']) . '.') ?>" data-counter-label="Позиций в заказе: {количество}" data-message-added="Добавлено: {название}" data-message-changed="Количество изменено: {название}, {количество}" data-message-removed="Удалено: {название}" data-delivery-fee="<?= e($delivery['fee']) ?>" data-free-delivery-from="<?= e($delivery['threshold']) ?>" data-order-drawer>
+        <dialog class="order-preview" id="order" aria-labelledby="order-title" data-order-preview data-order-available="<?= $orderAvailability['available'] ? '1' : '0' ?>" data-label-open-cart="Открыть корзину" data-label-delivery="Доставка" data-label-pickup="Самовывоз" data-hint-pickup="Самовывоз без доплаты." data-hint-empty="Добавьте позиции, чтобы рассчитать доставку." data-hint-paid="<?= e($delivery['zone'] . ': ' . rubles((int) $delivery['fee']) . '.') ?>" data-hint-free="<?= e('Доставка бесплатная: сумма товаров от ' . rubles((int) $delivery['threshold']) . '.') ?>" data-counter-label="Позиций в заказе: {количество}" data-message-added="Добавлено: {название}" data-message-changed="Количество изменено: {название}, {количество}" data-message-removed="Удалено: {название}" data-delivery-fee="<?= e($delivery['fee']) ?>" data-free-delivery-from="<?= e($delivery['threshold']) ?>" data-order-drawer>
             <div class="order-preview__header">
                 <div class="order-preview__heading">
                     <p class="order-preview__eyebrow"><?= e($contacts['name']) ?></p>

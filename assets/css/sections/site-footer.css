@@ -40,7 +40,7 @@
     }
 }
 
-.site-footer__about, .site-footer__contacts { min-width: 0; }
+.site-footer__about, .site-footer__address, .site-footer__contacts { min-width: 0; overflow-wrap: anywhere; }
 .site-footer__contacts { display: grid; align-content: start; gap: var(--space-5); }
 .site-footer__social { margin-top: var(--space-6); }
 .site-footer__social-list { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; margin: 0; }
@@ -49,9 +49,3 @@
 .site-footer__social-link:focus-visible { outline: var(--focus-width) solid var(--site-footer-link-hover-bg); outline-offset: var(--focus-offset); }
 .site-footer__social-icon { display: block; width: var(--site-footer-social-icon-size); height: var(--site-footer-social-icon-size); fill: currentColor; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .site-footer__social-link { transition: none; } }
-
-.site-footer__map { border-radius: var(--radius-lg); overflow: hidden; background: var(--site-footer-bg); }
-.site-footer__map-frame { display: block; width: 100%; height: var(--site-footer-map-height); border: 0; }
-
-.site-footer__location { min-width: 0; }
-.site-footer__location .site-footer__caption { margin-top: var(--space-4); margin-bottom: 0; }

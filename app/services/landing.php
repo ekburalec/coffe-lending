@@ -65,7 +65,10 @@ function landingData(): array
     foreach (listRecords('categories', true) as $category) {
         if ($category['id'] === 'merch') continue;
         $category['products'] = array_values(array_filter(listRecords('products', true), fn (array $product): bool => $product['category'] === $category['id']));
-        foreach ($category['products'] as &$product) $product['show_portion'] = !str_contains($product['name'], $product['portion']);
+        foreach ($category['products'] as &$product) {
+            $product['show_portion'] = !str_contains($product['name'], $product['portion']);
+            $product['short_ingredients'] = mb_strlen($product['ingredients'], 'UTF-8') <= 80 && substr_count($product['ingredients'], ',') <= 2;
+        }
         unset($product);
         $illustrated = array_values(array_filter($category['products'], fn ($product) => !str_contains($product['image'], '/placeholders/')));
         $category['display_image'] = $illustrated[0] ?? $category['products'][0] ?? null;
@@ -74,7 +77,7 @@ function landingData(): array
     }
     $reviews = listRecords('reviews', true);
     $faq = landingFaq($delivery, $hours);
-    $targets = ['#welcome', '#menu', '#space', '#delivery', '#reviews', '#contacts'];
+    $targets = ['#welcome', '#menu', '#space', '#delivery', '#location', '#reviews', '#contacts'];
     if ($faq) $targets[] = '#faq';
     foreach ($categories as $category) $targets[] = '#' . $category['id'];
     $navigation = array_values(array_filter(listRecords('navigation', true), fn (array $row): bool => in_array($row['target'], $targets, true)));

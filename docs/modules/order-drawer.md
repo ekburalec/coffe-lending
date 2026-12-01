@@ -36,3 +36,5 @@ data-order-open. На desktop ширина до 540px, панель прижат
 
 Снимки: [пустая](../design/previews/cart-empty.png),
 [с товарами](../design/previews/cart-filled.png), [mobile](../design/previews/cart-mobile.png).
+
+С 1 декабря действие «Открыть корзину» в уведомлении использует кнопку шапки. После закрытия фокус возвращается на эту постоянную кнопку, а не на исчезнувшее уведомление.

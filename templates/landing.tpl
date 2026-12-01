@@ -107,8 +107,7 @@
                     <h2 class="section__title" id="delivery-title" data-content-key="copy-36" <?= visualTextAttributes('copy-36', $visualPreview) ?>><?= $copyHtml['copy-36'] ?></h2>
                     <p class="section__lead" data-content-key="copy-37" <?= visualTextAttributes('copy-37', $visualPreview) ?>><?= $copyHtml['copy-37'] ?></p>
                     <?php require __DIR__ . '/partials/delivery.tpl'; ?>
-<p class="section__note delivery__note" data-content-key="copy-38" <?= visualTextAttributes('copy-38', $visualPreview) ?>><?= $copyHtml['copy-38'] ?></p>
-                    <a class="text-link" href="#menu" data-content-key="copy-39" <?= visualTextAttributes('copy-39', $visualPreview) ?>><?= $copyHtml['copy-39'] ?></a>
+                    <p class="section__note delivery__note" data-content-key="copy-38" <?= visualTextAttributes('copy-38', $visualPreview) ?>><?= $copyHtml['copy-38'] ?></p>
                 </div>
             </section>
             <section class="location" id="location" aria-labelledby="location-title">

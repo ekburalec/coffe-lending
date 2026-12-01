@@ -37,6 +37,6 @@ with tempfile.TemporaryDirectory(prefix='coffee-review-') as directory:
     before = db.execute('SELECT * FROM records ORDER BY kind,id').fetchall()
     migrate()
     assert before == db.execute('SELECT * FROM records ORDER BY kind,id').fetchall()
-    assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 6
+    assert db.execute('SELECT COUNT(*) FROM schema_version WHERE version=6').fetchone()[0] == 1
     db.close()
 print('PASS: migration 6 updates defaults, preserves inline/custom text and links, remains idempotent')

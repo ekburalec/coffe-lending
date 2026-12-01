@@ -1,3 +1,10 @@
+.delivery {
+    padding-bottom: var(--delivery-bottom-space);
+}
+.delivery__location-link {
+    display: inline-flex;
+    margin-top: var(--space-4);
+}
 .delivery__panels {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

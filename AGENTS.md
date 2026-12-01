@@ -247,7 +247,7 @@ dist/                    ← результат сборки, не в git, ру�
 |----------|---------------|
 | [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
 | [docs/modules/scroll-reveal.md](docs/modules/scroll-reveal.md) | Однократное плавное появление блоков при прокрутке |
-| [docs/modules/catalog-accordion.md](docs/modules/catalog-accordion.md) | Вертикальный аккордеон категорий на всех экранах, фокус и якоря |
+| [docs/modules/catalog-accordion.md](docs/modules/catalog-accordion.md) | Фотокатегории на широком экране, вертикальный аккордеон на телефоне, фокус и якоря |
 | [docs/modules/faq.md](docs/modules/faq.md) | Плавное раскрытие native FAQ, клавиатура и уменьшение движения |
 | [docs/modules/notify.md](docs/modules/notify.md) | Уведомления с действием, таймаут и сохранение клавиатурного фокуса |
 | [docs/modules/order-availability.md](docs/modules/order-availability.md) | График до полуночи и автоматическая видимость кнопок добавления |

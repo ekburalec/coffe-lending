@@ -78,7 +78,7 @@ function validateBackupDatabase(string $path, array $stagedMedia): void
     }
     foreach ($objects as $object) if ($normalizeSql($object['sql']) !== ($definitions[$object['name']] ?? '')) throw new InvalidArgumentException('Определения таблиц не соответствуют приложению.');
     if ($pdo->query('PRAGMA quick_check')->fetchColumn() !== 'ok') throw new InvalidArgumentException('Копия БД повреждена.');
-    if (!in_array($pdo->query('SELECT version FROM schema_version ORDER BY version')->fetchAll(PDO::FETCH_COLUMN), [[1], [1, 2], [1, 2, 3], [1, 2, 3, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]], true)) throw new InvalidArgumentException('Несовместимая версия схемы.');
+    if (!in_array($pdo->query('SELECT version FROM schema_version ORDER BY version')->fetchAll(PDO::FETCH_COLUMN), [[1], [1, 2], [1, 2, 3], [1, 2, 3, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 7]], true)) throw new InvalidArgumentException('Несовместимая версия схемы.');
     if ($pdo->query('PRAGMA foreign_key_check')->fetch()) throw new InvalidArgumentException('Повреждены связи БД.');
     if ($hasOrders) validateRestoredOrders($pdo);
     $admins = $pdo->query('SELECT * FROM admins')->fetchAll();

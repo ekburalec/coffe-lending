@@ -9,6 +9,7 @@
     justify-content: space-between;
     gap: var(--space-5);
     padding-block: var(--space-7);
+    padding-top: var(--location-heading-top-space);
 }
 .location__address {
     margin-top: var(--space-5);

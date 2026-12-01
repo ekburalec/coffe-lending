@@ -51,3 +51,56 @@
 .menu.is-image-accordion .menu__visual { display: none; }
 @media (min-width: 640px) { .menu__covers { gap: var(--space-3); } .menu__selection-title { padding-inline: var(--space-6); padding-top: var(--space-6); } }
 @media (prefers-reduced-motion: reduce) { .menu.is-image-accordion .menu__category-title, .menu.is-image-accordion .menu__cover-image, .menu.is-image-accordion .menu__category-label, .menu.is-image-accordion .menu__category-meta { transition: none; } }
+
+/* На телефоне каждая фотополоса раскрывает товары непосредственно под собой. */
+@media (max-width: 767px) {
+    .menu.is-image-accordion .menu__category-title {
+        height: var(--menu-mobile-cover-height);
+        transition: none;
+    }
+    .menu.is-image-accordion .menu__category-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-4);
+    }
+    .menu.is-image-accordion .menu__category-toggle::after {
+        background: var(--menu-mobile-cover-shade);
+    }
+    .menu.is-image-accordion .menu__category-title .menu__category-label {
+        position: relative;
+        inset: auto;
+        width: auto;
+        max-width: 100%;
+        font-size: var(--menu-mobile-title-size);
+        transform: none;
+        transition: color var(--transition-fast);
+    }
+    .menu.is-image-accordion .is-active .menu__category-label {
+        color: var(--menu-cover-hover-color);
+    }
+    .menu.is-image-accordion .menu__category-title .menu__category-meta {
+        position: relative;
+        inset: auto;
+        gap: var(--space-2);
+        transition: none;
+    }
+    .menu.is-image-accordion .menu__category-chevron {
+        display: block;
+        color: var(--menu-cover-text-color);
+    }
+    .menu.is-image-accordion .menu__category-toggle[aria-expanded="true"] {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+    .menu.is-image-accordion .menu__category-panel {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+    .menu.is-image-accordion .menu__cover-image,
+    .menu.is-image-accordion .menu__category-toggle:hover .menu__cover-image {
+        transform: none;
+        transition: none;
+    }
+}

@@ -96,6 +96,15 @@ try {
         }
         $pdo->exec('INSERT INTO schema_version VALUES(6)');
     }
+    if (!$pdo->query('SELECT COUNT(*) FROM schema_version WHERE version=7')->fetchColumn()) {
+        $record = findRecord('content', 'copy-39');
+        if ($record && in_array($record['text'], ['Выбрать напитки и десерты', 'Выбрать десерты'], true) && ($record['format'] ?? 'text') !== 'inline') {
+            $record['text'] = 'Как нас найти';
+            $record['label'] = 'delivery: Как нас найти';
+            saveRecord('content', 'copy-39', $record);
+        }
+        $pdo->exec('INSERT INTO schema_version VALUES(7)');
+    }
     $pdo->commit();
     echo "Миграции выполнены. Существующие данные сохранены.\n";
 } catch (Throwable $error) {

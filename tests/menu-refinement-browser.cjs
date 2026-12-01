@@ -14,7 +14,7 @@ async page => {
     return {width:rect.width,overflow:document.documentElement.scrollWidth>innerWidth,labels};
    });
    if(geometry.width>1020.5||geometry.overflow||geometry.labels.some(l=>l.left<15||l.right<15||l.bottom<15||l.top<15)) throw Error(JSON.stringify({width,geometry}));
-   const details=page.locator('[data-catalog-category]:visible [data-product-details]').first();
+   const details=page.locator('[data-catalog-panel]:visible [data-product-details]').first();
    const more=details.locator('[data-product-more]');
    if(width<1024){
     if(!await more.isVisible()||await details.evaluate(d=>d.open)) throw Error('Compact details initial state '+width);

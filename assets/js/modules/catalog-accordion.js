@@ -1,15 +1,17 @@
-/** Фотокатегории: вертикальные панели рядом, один выбранный раздел. */
+/** Фотокатегории рядом на широком экране, вертикальный аккордеон на телефоне. */
 export function initCatalogAccordion() {
     const root = document.querySelector('[data-catalog]');
     const covers = root?.querySelector('[data-catalog-covers]');
     if (!root || !covers) return;
     const links = root.querySelector('[data-catalog-links]');
     const compact = window.matchMedia('(max-width: 1023px)');
+    const mobile = window.matchMedia('(max-width: 767px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const styles = getComputedStyle(document.documentElement);
     const duration = parseFloat(styles.getPropertyValue('--disclosure-duration'));
     const easing = styles.getPropertyValue('--disclosure-easing').trim();
     const shift = styles.getPropertyValue('--menu-cover-panel-shift').trim();
+    const mobileDuration = parseFloat(styles.getPropertyValue('--menu-mobile-duration'));
     const groups = [...root.querySelectorAll('[data-catalog-category]')].map((category) => ({
         category,
         title: category.querySelector('[data-catalog-title]'),
@@ -26,24 +28,64 @@ export function initCatalogAccordion() {
     })).filter(item => item.more && item.line);
     let selected = null;
     let panelAnimation = null;
+    let mobileAnimation = null;
+
+    function settleMobileAnimation() {
+        if (!mobileAnimation) return;
+        const {animation, group, expanded} = mobileAnimation;
+        animation.onfinish = null;
+        animation.cancel();
+        group.panel.hidden = !expanded;
+        group.panel.classList.remove('is-animating');
+        mobileAnimation = null;
+    }
+
+    function animateMobilePanel(group, expanded) {
+        if (reducedMotion.matches || !group.panel.animate) return;
+        group.panel.hidden = false;
+        group.panel.classList.add('is-animating');
+        const height = group.panel.getBoundingClientRect().height;
+        const animation = group.panel.animate(
+            [{height: expanded ? '0px' : `${height}px`}, {height: expanded ? `${height}px` : '0px'}],
+            {duration: mobileDuration, easing, fill: 'both'},
+        );
+        mobileAnimation = {animation, group, expanded};
+        animation.onfinish = settleMobileAnimation;
+    }
 
     function selectCategory(group, animate = true) {
-        if (group === selected) return;
+        if (group === selected && (!mobile.matches || !animate)) return;
+        const previous = selected;
+        const next = mobile.matches && group === selected ? null : group;
+        const toggleWasVisible = group.toggle.getBoundingClientRect().top >= 0
+            && group.toggle.getBoundingClientRect().bottom <= window.innerHeight;
+        settleMobileAnimation();
         if (panelAnimation) {
             panelAnimation.cancel();
             panelAnimation = null;
         }
-        if (selected?.category.contains(document.activeElement)) group.toggle.focus({preventScroll: true});
-        selected = group;
+        if (selected?.panel.contains(document.activeElement)) group.toggle.focus({preventScroll: true});
+        selected = next;
         groups.forEach(item => {
-            const active = item === group;
+            const active = item === next;
             item.toggle.setAttribute('aria-expanded', String(active));
-            item.toggle.setAttribute('aria-disabled', String(active));
+            if (mobile.matches) item.toggle.removeAttribute('aria-disabled');
+            else item.toggle.setAttribute('aria-disabled', String(active));
             item.title.classList.toggle('is-active', active);
-            item.category.hidden = !active;
+            item.category.hidden = !mobile.matches && !active;
             item.panel.hidden = !active;
             item.panel.inert = !active;
         });
+        if (mobile.matches) {
+            if (animate) animateMobilePanel(next || previous, Boolean(next));
+            if (animate && toggleWasVisible) {
+                const header = document.querySelector('[data-site-header]');
+                if (group.toggle.getBoundingClientRect().top < (header?.getBoundingClientRect().bottom || 0)) {
+                    group.title.scrollIntoView({block: 'start', behavior: 'instant'});
+                }
+            }
+            return;
+        }
         if (animate && !reducedMotion.matches && group.panel.animate) {
             panelAnimation = group.panel.animate(
                 [{opacity: 0, transform: `translateY(${shift})`}, {opacity: 1, transform: 'translateY(0)'}],
@@ -54,6 +96,7 @@ export function initCatalogAccordion() {
     }
 
     function syncProductDetails() {
+        settleMobileAnimation();
         const focused = document.activeElement;
         productDetails.forEach(item => {
             if (!compact.matches && item.more.contains(focused)) item.line.focus({preventScroll: true});
@@ -72,6 +115,25 @@ export function initCatalogAccordion() {
         return group;
     }
 
+    function syncLayout() {
+        const focused = document.activeElement;
+        settleMobileAnimation();
+        if (panelAnimation) {
+            panelAnimation.cancel();
+            panelAnimation = null;
+        }
+        groups.forEach(group => {
+            if (mobile.matches) group.category.insertBefore(group.title, group.panel);
+            else covers.appendChild(group.title);
+            group.category.querySelector('[data-catalog-selection-title]').hidden = mobile.matches;
+        });
+        covers.hidden = mobile.matches;
+        const group = selected || groups.find(item => item.category.id === 'coffee') || groups[0];
+        selected = null;
+        selectCategory(group, false);
+        if (root.contains(focused) && focused !== document.activeElement && !focused.closest('[hidden]')) focused.focus({preventScroll: true});
+    }
+
     groups.forEach(group => {
         group.heading.hidden = true;
         group.toggle.hidden = false;
@@ -79,14 +141,16 @@ export function initCatalogAccordion() {
         covers.appendChild(group.title);
         group.toggle.addEventListener('click', () => selectCategory(group));
     });
-    covers.addEventListener('keydown', event => {
+    root.addEventListener('keydown', event => {
         const index = groups.findIndex(group => group.toggle === event.target);
-        if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        const backward = mobile.matches ? 'ArrowUp' : 'ArrowLeft';
+        const forward = mobile.matches ? 'ArrowDown' : 'ArrowRight';
+        if (index < 0 || ![backward, forward, 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? groups.length - 1
-            : (index + (event.key === 'ArrowRight' ? 1 : -1) + groups.length) % groups.length;
+            : (index + (event.key === forward ? 1 : -1) + groups.length) % groups.length;
         groups[next].toggle.focus({preventScroll: true});
-        selectCategory(groups[next]);
+        if (!mobile.matches) selectCategory(groups[next]);
     });
     productDetails.forEach(item => {
         item.more.addEventListener('click', () => {
@@ -101,7 +165,9 @@ export function initCatalogAccordion() {
     });
     window.addEventListener('hashchange', revealHash);
     compact.addEventListener('change', syncProductDetails);
+    mobile.addEventListener('change', syncLayout);
     reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) settleMobileAnimation();
         if (reducedMotion.matches && panelAnimation) {
             panelAnimation.cancel();
             panelAnimation = null;
@@ -111,7 +177,7 @@ export function initCatalogAccordion() {
     covers.hidden = false;
     if (links) links.hidden = true;
     syncProductDetails();
-    selectCategory(groups.find(group => group.category.id === 'coffee') || groups[0], false);
+    syncLayout();
     const linked = revealHash();
     if (linked) requestAnimationFrame(() => linked.category.scrollIntoView({block: 'start', behavior: 'instant'}));
 }

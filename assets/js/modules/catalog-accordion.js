@@ -1,120 +1,117 @@
-/** Категории раскрываются на телефоне; на широком экране и без JS всё видно. */
+/** Фотокатегории: вертикальные панели рядом, один выбранный раздел. */
 export function initCatalogAccordion() {
     const root = document.querySelector('[data-catalog]');
-    if (!root) return;
-    const categories = [...root.querySelectorAll('[data-catalog-category]')];
-    if (!categories.length) return;
+    const covers = root?.querySelector('[data-catalog-covers]');
+    if (!root || !covers) return;
     const links = root.querySelector('[data-catalog-links]');
-    const mobile = window.matchMedia('(max-width: 767px)');
+    const compact = window.matchMedia('(max-width: 1023px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const styles = getComputedStyle(document.documentElement);
     const duration = parseFloat(styles.getPropertyValue('--disclosure-duration'));
     const easing = styles.getPropertyValue('--disclosure-easing').trim();
-    const initial = categories.find((category) => category.id === 'coffee') || categories[0];
-    const productDetails = [...root.querySelectorAll('[data-product-details]')].map((details) => ({
-        details,
-        more: details.querySelector('[data-product-more]'),
-        line: details.closest('[data-product]').querySelector('[data-product-focus]'),
-        desktopExpanded: false,
-    })).filter((item) => item.more && item.line);
-    const groups = categories.map((category) => ({
+    const shift = styles.getPropertyValue('--menu-cover-panel-shift').trim();
+    const groups = [...root.querySelectorAll('[data-catalog-category]')].map((category) => ({
         category,
         title: category.querySelector('[data-catalog-title]'),
         heading: category.querySelector('[data-catalog-heading]'),
         toggle: category.querySelector('[data-catalog-toggle]'),
         panel: category.querySelector('[data-catalog-panel]'),
-        mobileExpanded: category === initial,
-        animation: null,
-    })).filter((group) => group.title && group.heading && group.toggle && group.panel);
+    })).filter(group => group.title && group.heading && group.toggle && group.panel);
+    if (!groups.length) return;
+    const productDetails = [...root.querySelectorAll('[data-product-details]')].map(details => ({
+        details,
+        more: details.querySelector('[data-product-more]'),
+        line: details.closest('[data-product]').querySelector('[data-product-focus]'),
+        compactExpanded: false,
+    })).filter(item => item.more && item.line);
+    let selected = null;
+    let panelAnimation = null;
 
-    function settle(group, expanded) {
-        group.panel.hidden = !expanded;
-        group.panel.inert = !expanded;
-        if (group.animation) {
-            group.animation.onfinish = null;
-            group.animation.cancel();
-            group.animation = null;
+    function selectCategory(group, animate = true) {
+        if (group === selected) return;
+        if (panelAnimation) {
+            panelAnimation.cancel();
+            panelAnimation = null;
         }
-        group.panel.classList.remove('is-animating');
+        if (selected?.category.contains(document.activeElement)) group.toggle.focus({preventScroll: true});
+        selected = group;
+        groups.forEach(item => {
+            const active = item === group;
+            item.toggle.setAttribute('aria-expanded', String(active));
+            item.toggle.setAttribute('aria-disabled', String(active));
+            item.title.classList.toggle('is-active', active);
+            item.category.hidden = !active;
+            item.panel.hidden = !active;
+            item.panel.inert = !active;
+        });
+        if (animate && !reducedMotion.matches && group.panel.animate) {
+            panelAnimation = group.panel.animate(
+                [{opacity: 0, transform: `translateY(${shift})`}, {opacity: 1, transform: 'translateY(0)'}],
+                {duration, easing},
+            );
+            panelAnimation.onfinish = () => { panelAnimation = null; };
+        }
     }
 
-    function setExpanded(group, expanded, animate = false) {
-        const {panel, toggle} = group;
-        const startHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;
-        if (group.animation) {
-            group.animation.onfinish = null;
-            group.animation.cancel();
-            group.animation = null;
-        }
-        if (mobile.matches) group.mobileExpanded = expanded;
-        toggle.setAttribute('aria-expanded', String(expanded));
-        if (!expanded && panel.contains(document.activeElement)) toggle.focus({preventScroll: true});
-        panel.inert = !expanded;
-        if (!animate || reducedMotion.matches || !panel.animate) {
-            settle(group, expanded);
-            return;
-        }
-        panel.hidden = false;
-        panel.classList.add('is-animating');
-        const endHeight = expanded ? panel.getBoundingClientRect().height : 0;
-        group.animation = panel.animate(
-            [{height: `${startHeight}px`}, {height: `${endHeight}px`}],
-            {duration, easing, fill: 'both'},
-        );
-        group.animation.onfinish = () => settle(group, expanded);
-    }
-
-    function syncViewport() {
+    function syncProductDetails() {
         const focused = document.activeElement;
-        productDetails.forEach((item) => {
-            if (mobile.matches && item.more.contains(focused)) item.line.focus({preventScroll: true});
-            item.more.hidden = mobile.matches;
-            item.details.open = mobile.matches || item.desktopExpanded;
+        productDetails.forEach(item => {
+            if (!compact.matches && item.more.contains(focused)) item.line.focus({preventScroll: true});
+            item.more.hidden = !compact.matches;
+            item.details.open = !compact.matches || item.compactExpanded;
         });
-        const focusedLink = links?.contains(focused) ? focused.closest('a[href]') : null;
-        const linkedGroup = focusedLink ? groups.find((group) => '#' + group.category.id === focusedLink.getAttribute('href')) : null;
-        groups.forEach((group) => {
-            if (mobile.matches && (group.panel.contains(focused) || group === linkedGroup)) group.mobileExpanded = true;
-            group.heading.hidden = mobile.matches;
-            group.toggle.hidden = !mobile.matches;
-            setExpanded(group, !mobile.matches || group.mobileExpanded);
-            if (!mobile.matches && focused === group.toggle) group.title.focus({preventScroll: true});
-        });
-        if (links) links.hidden = mobile.matches;
-        if (mobile.matches && focusedLink) (linkedGroup || groups[0])?.toggle.focus({preventScroll: true});
+        if (panelAnimation) {
+            panelAnimation.cancel();
+            panelAnimation = null;
+        }
     }
 
     function revealHash() {
-        const group = groups.find((item) => '#' + item.category.id === window.location.hash);
-        if (group && mobile.matches) setExpanded(group, true);
+        const group = groups.find(item => '#' + item.category.id === window.location.hash);
+        if (group) selectCategory(group, false);
         return group;
     }
 
-    groups.forEach((group) => {
-        group.toggle.addEventListener('click', () => {
-            if (mobile.matches) setExpanded(group, group.toggle.getAttribute('aria-expanded') !== 'true', true);
-        });
+    groups.forEach(group => {
+        group.heading.hidden = true;
+        group.toggle.hidden = false;
+        group.category.querySelector('[data-catalog-selection-title]').hidden = false;
+        covers.appendChild(group.title);
+        group.toggle.addEventListener('click', () => selectCategory(group));
     });
-    productDetails.forEach((item) => {
+    covers.addEventListener('keydown', event => {
+        const index = groups.findIndex(group => group.toggle === event.target);
+        if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? groups.length - 1
+            : (index + (event.key === 'ArrowRight' ? 1 : -1) + groups.length) % groups.length;
+        groups[next].toggle.focus({preventScroll: true});
+        selectCategory(groups[next]);
+    });
+    productDetails.forEach(item => {
         item.more.addEventListener('click', () => {
-            if (!mobile.matches) item.desktopExpanded = !item.details.open;
+            if (compact.matches) item.compactExpanded = !item.details.open;
         });
     });
-    document.addEventListener('click', (event) => {
-        if (!mobile.matches) return;
+    document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link) return;
-        const group = groups.find((item) => '#' + item.category.id === link.getAttribute('href'));
-        if (group) setExpanded(group, true);
+        const group = groups.find(item => '#' + item.category.id === link.getAttribute('href'));
+        if (group) selectCategory(group, false);
     });
     window.addEventListener('hashchange', revealHash);
-    mobile.addEventListener('change', syncViewport);
+    compact.addEventListener('change', syncProductDetails);
     reducedMotion.addEventListener('change', () => {
-        if (reducedMotion.matches) groups.forEach((group) => {
-            if (group.animation) settle(group, group.toggle.getAttribute('aria-expanded') === 'true');
-        });
+        if (reducedMotion.matches && panelAnimation) {
+            panelAnimation.cancel();
+            panelAnimation = null;
+        }
     });
-    syncViewport();
+    root.classList.add('is-image-accordion');
+    covers.hidden = false;
+    if (links) links.hidden = true;
+    syncProductDetails();
+    selectCategory(groups.find(group => group.category.id === 'coffee') || groups[0], false);
     const linked = revealHash();
-    if (linked && mobile.matches) requestAnimationFrame(() => linked.category.scrollIntoView({block: 'start', behavior: 'instant'}));
+    if (linked) requestAnimationFrame(() => linked.category.scrollIntoView({block: 'start', behavior: 'instant'}));
 }

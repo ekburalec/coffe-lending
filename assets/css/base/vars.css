@@ -508,12 +508,32 @@
 /* menu lists */
 :root {
     --menu-category-bg: var(--color-surface);
+    --menu-category-panel-bg: var(--color-card);
+    --menu-category-toggle-bg: var(--color-dark-surface);
+    --menu-category-toggle-hover-bg: var(--color-dark-bg);
+    --menu-category-toggle-active-bg: var(--color-dark-bg);
+    --menu-category-toggle-border: transparent;
+    --menu-category-toggle-open-bg: var(--color-dark-bg);
+    --menu-category-toggle-open-color: var(--color-dark-accent);
+    --menu-category-toggle-open-border: var(--color-dark-accent);
+    --menu-category-toggle-focus-color: var(--color-dark-accent);
     --menu-category-title-size: clamp(1.75rem, 1.5rem + 0.75vw, 2.25rem);
-    --menu-category-toggle-color: var(--color-heading);
-    --menu-category-toggle-hover-color: var(--color-accent);
-    --menu-category-toggle-active-color: var(--color-accent-dark);
-    --menu-category-count-color: var(--color-text-muted);
-    --menu-category-count-border: var(--color-line);
+    --menu-cover-list-width: 1020px;
+    --menu-cover-height: clamp(260px, 30vw, 340px);
+    --menu-cover-label-inset: clamp(16px, 2.5vw, 32px);
+    --menu-cover-rail-width: 56px;
+    --menu-cover-duration: 500ms;
+    --menu-cover-panel-shift: 8px;
+    --menu-cover-rail-text-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+    --menu-cover-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+    --menu-cover-text-color: var(--color-dark-text);
+    --menu-cover-badge-bg: rgb(33 24 19 / 60%);
+    --menu-cover-shade: linear-gradient(180deg, rgb(33 24 19 / 10%) 0%, rgb(33 24 19 / 20%) 40%, rgb(33 24 19 / 92%) 100%);
+    --menu-category-toggle-color: var(--color-dark-text);
+    --menu-category-toggle-hover-color: var(--color-dark-accent);
+    --menu-category-toggle-active-color: var(--color-dark-text);
+    --menu-category-count-color: var(--color-dark-muted);
+    --menu-category-count-border: var(--color-dark-line);
     --menu-photo-width: 224px;
     --menu-unavailable-width: 76px;
     --menu-item-color: var(--color-heading);
@@ -530,6 +550,15 @@
 }
 .dark-mode {
     --menu-category-bg: var(--color-dark-surface);
+    --menu-category-panel-bg: var(--color-dark-surface);
+    --menu-category-toggle-bg: var(--color-dark-surface);
+    --menu-category-toggle-hover-bg: var(--color-dark-bg);
+    --menu-category-toggle-active-bg: var(--color-dark-bg);
+    --menu-category-toggle-border: transparent;
+    --menu-category-toggle-open-bg: var(--color-dark-bg);
+    --menu-category-toggle-open-color: var(--color-dark-accent);
+    --menu-category-toggle-open-border: var(--color-dark-accent);
+    --menu-category-toggle-focus-color: var(--color-dark-accent);
     --menu-category-toggle-color: var(--color-dark-text);
     --menu-category-toggle-hover-color: var(--color-dark-accent);
     --menu-category-toggle-active-color: var(--color-dark-muted);

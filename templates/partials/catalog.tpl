@@ -1,13 +1,15 @@
 <?php foreach ($categories as $category): ?>
 <section class="menu__category" id="<?= e($category['id']) ?>" aria-labelledby="category-<?= e($category['id']) ?>" data-catalog-category>
     <h3 class="menu__category-title" id="category-<?= e($category['id']) ?>" data-catalog-title tabindex="-1">
-        <span data-catalog-heading><?= e($category['name']) ?></span>
+        <span class="menu__category-heading" data-catalog-heading><?= e($category['name']) ?></span>
         <button class="menu__category-toggle" type="button" aria-expanded="true" aria-controls="catalog-panel-<?= e($category['id']) ?>" data-catalog-toggle hidden>
+            <?php if ($category['cover_image']): ?><img class="menu__cover-image" src="<?= e(assetUrl($category['cover_image']['image'])) ?>" srcset="<?= e(assetUrl($category['cover_image']['image'])) ?> 1x, <?= e(assetUrl(str_replace('.webp', '@2x.webp', $category['cover_image']['image']))) ?> 2x" width="<?= $category['cover_image']['width'] ?>" height="<?= $category['cover_image']['height'] ?>" alt="" aria-hidden="true" loading="lazy"><?php endif; ?>
             <span class="menu__category-label"><?= e($category['name']) ?></span>
             <span class="menu__category-meta"><span class="menu__category-count"><span class="sr-only">Позиций: </span><?= count($category['products']) ?></span><svg class="menu__category-chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></span>
         </button>
     </h3>
     <div class="menu__category-panel" id="catalog-panel-<?= e($category['id']) ?>" data-catalog-panel>
+    <p class="menu__selection-title" data-catalog-selection-title hidden><?= e($category['name']) ?></p>
     <div class="menu__category-body">
         <ul class="menu__products">
         <?php foreach ($category['products'] as $product): ?>

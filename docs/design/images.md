@@ -331,3 +331,34 @@ pile of medium roast whole coffee beans, on warm pale beige stone tabletop.
 Warm soft side daylight from left, muted coffee brown and milk beige palette,
 realistic natural texture, restrained premium cafe website product photography.
 No cup, no brewed drink, no text, no decorative graphics, no people.
+
+## Обложки фотокатегорий аккордеона, 1 декабря 2026
+
+По поручению пользователя создан новый комплект встроенным image_gen: четыре
+отдельных изображения, а не обрезки товарных фото. Стилистика — тёплая редакционная
+предметная фотография, тёмная штукатурка и ореховый стол, мягкий боковой свет,
+молочная керамика, карамельные оттенки. Предметы в центре, нижняя четверть спокойная
+и тёмная для интерфейсных подписей. В растре нет текста или логотипов.
+Это иллюстрации категорий, а не обещание точного оформления подаваемого товара.
+
+| Категория | Сюжет | Файлы в assets/img/catalog/ |
+|-----------|-------|-----------------------------|
+| coffee | Капучино в молочной керамике, латте-арт, лёгкий пар | coffee-v1.webp, coffee-v1@2x.webp |
+| tea | Янтарный чёрный чай в стекле, терракотовое блюдце | tea-v1.webp, tea-v1@2x.webp |
+| desserts | Чизкейк на керамической тарелке | desserts-v1.webp, desserts-v1@2x.webp |
+| beans | Зёрна в керамической чаше, нейтральная крафтовая упаковка | beans-v1.webp, beans-v1@2x.webp |
+
+Размеры каждой пары: 768×512 и 1536×1024, WebP 86 через PHP GD.
+Исходники 1536×1024 находятся в CODEX_HOME/generated_images/01a2314b-789e-7660-81c5-84c4f02193fa/:
+coffee — exec-94f95a66-347a-4e32-baa0-310c6bc855f9.png;
+tea — exec-b34e57c6-f78a-42f1-9757-71e7c385d7de.png;
+desserts — exec-61747090-0222-42b6-994f-0004f5925033.png;
+beans — exec-097ba1b7-17ea-4fde-94c5-c08c421476c8.png.
+Полные промпты сохранены в [catalog-cover-prompts.json](catalog-cover-prompts.json).
+Рабочие файлы всех четырёх изображений находятся в репозитории.
+
+Обложки назначаются по стабильному ID категории в landingData как cover_image.
+Новые категории используют прежний display_image с размерами 480×360, если он есть.
+Фото товаров, миниатюры корзины и display_image обычного каталога сохранены.
+Обложки декоративные: alt пустой, название читается из соседней HTML-подписи.
+Текущая сборка получает пары из серверной разметки через src/srcset.

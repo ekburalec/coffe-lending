@@ -7,6 +7,7 @@ async page => {
     });
     await page.emulateMedia({reducedMotion: 'no-preference'});
     await page.setViewportSize({width: 1440, height: 1000});
+    await page.route('**/orders/availability', route => route.fulfill({contentType: 'application/json', body: JSON.stringify({available: true, message: '', refresh_after: 1000})}));
     await page.goto(base + '/');
     if (await page.locator('#space h2').innerText() !== 'Кофейня для встреч и работы') throw new Error('Space heading');
     if (await page.locator('.space__fact').count() !== 3) throw new Error('Space facts');
@@ -17,12 +18,17 @@ async page => {
     if (await page.locator('.location__map').getAttribute('title') !== 'Карта Екатеринбурга') throw new Error('Demo map overview');
     if (await page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('link', {name: 'Как добраться'}).getAttribute('href') !== '#location') throw new Error('Location navigation');
     if (!await page.locator('[data-product="americano"] .menu-item__ingredients').isVisible()) throw new Error('Short ingredients hidden');
+    if (await page.locator('[data-catalog-toggle][aria-controls="catalog-panel-desserts"]').getAttribute('aria-expanded') === 'false') await page.locator('[data-catalog-toggle][aria-controls="catalog-panel-desserts"]').press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#desserts [data-catalog-panel]').getAnimations().length);
     const longProduct = page.locator('[data-product="brownie"]');
     if (await longProduct.locator('.menu-item__ingredients').count()) throw new Error('Long ingredients should stay in details');
-    await longProduct.locator('summary').focus();
-    await page.keyboard.press('Enter');
+    if (!await longProduct.locator('summary').isHidden()) {
+        await longProduct.locator('summary').focus();
+        await page.keyboard.press('Enter');
+    }
     if (!await longProduct.locator('.menu-item__description').isVisible()) throw new Error('Long ingredients keyboard');
 
+    await page.locator('[data-catalog-toggle][aria-controls="catalog-panel-coffee"]' ).click();
     await page.locator('[data-order-add="americano"]').click();
     const action = page.getByRole('button', {name: 'Открыть корзину', exact: true});
     if (!await action.isVisible()) throw new Error('Cart action missing');

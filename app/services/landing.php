@@ -62,6 +62,12 @@ function landingData(): array
     $orderAvailability = orderAvailability();
     $products = [];
     $categories = [];
+    $categoryCovers = [
+        'coffee' => 'assets/img/catalog/coffee-v1.webp',
+        'tea' => 'assets/img/catalog/tea-v1.webp',
+        'desserts' => 'assets/img/catalog/desserts-v1.webp',
+        'beans' => 'assets/img/catalog/beans-v1.webp',
+    ];
     foreach (listRecords('categories', true) as $category) {
         if ($category['id'] === 'merch') continue;
         $category['products'] = array_values(array_filter(listRecords('products', true), fn (array $product): bool => $product['category'] === $category['id']));
@@ -72,6 +78,9 @@ function landingData(): array
         unset($product);
         $illustrated = array_values(array_filter($category['products'], fn ($product) => !str_contains($product['image'], '/placeholders/')));
         $category['display_image'] = $illustrated[0] ?? $category['products'][0] ?? null;
+        $category['cover_image'] = isset($categoryCovers[$category['id']])
+            ? ['image' => $categoryCovers[$category['id']], 'width' => 768, 'height' => 512]
+            : ($category['display_image'] ? ['image' => $category['display_image']['image'], 'width' => 480, 'height' => 360] : null);
         foreach ($category['products'] as $product) $products[] = $product;
         $categories[] = $category;
     }

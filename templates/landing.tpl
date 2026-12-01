@@ -77,6 +77,7 @@
                     <noscript><p class="menu__note"><a href="/checkout">Выбрать товары и оформить заказ</a>.
                             На странице оформления можно выбрать товары и без JavaScript.
                         </p></noscript>
+                    <div class="menu__covers" data-catalog-covers hidden></div>
                     <?php require __DIR__ . '/partials/catalog.tpl'; ?>
 
                 </div>

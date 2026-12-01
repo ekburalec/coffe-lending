@@ -21,4 +21,8 @@
 .checkout__receipt > div { display: grid; gap: var(--space-2); min-width: 0; }
 .checkout__receipt dt { font-weight: var(--weight-semibold); }
 .checkout__receipt dd { margin: 0; overflow-wrap: anywhere; }
+.checkout__actions { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-4); margin-top: var(--space-5); }
+.checkout__cancel-fallback { width: 100%; }
+.checkout__cancel-dialog { width: min(var(--checkout-width), calc(100% - var(--space-6))); margin: auto; padding: var(--space-5); border: var(--line-width) solid var(--checkout-border); border-radius: var(--radius-md); background: var(--checkout-notice-bg); color: var(--page-color); }
+.checkout__cancel-dialog::backdrop { background: var(--order-preview-backdrop-bg); }
 @media (min-width: 640px) { .checkout__receipt > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4); } }

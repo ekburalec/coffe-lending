@@ -14,7 +14,7 @@ async page => {
     const heading = await checkout.locator('h1').innerText();
     if (!heading.includes('получен')) throw new Error('No-JS checkout');
     const id = Number(heading.match(/VP-([0-9]+)/)[1]);
-    if (await checkout.locator('form').count()) throw new Error('Checkout form remains after success');
+    if (await checkout.locator('form[action="/checkout"]').count()) throw new Error('Checkout form remains after success');
     if (!(await checkout.locator('#order-summary').innerText()).includes('Американо')) throw new Error('Receipt items missing');
     if (!(await checkout.getByRole('status').innerText()).includes('В обработке')) throw new Error('Public processing status missing');
     if (!await checkout.getByRole('link', {name: 'Вернуться в кофейню'}).isVisible()) throw new Error('Return link missing');

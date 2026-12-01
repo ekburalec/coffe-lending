@@ -76,17 +76,36 @@ function orderAvailabilityController(): void
 function orderSuccessController(): void
 {
     startAdminSession();
-    $order = findOrder((int) ($_SESSION['last_order_id'] ?? 0));
+    $orderId = $_SERVER['REQUEST_METHOD'] === 'POST' ? (int) postText('order_id') : (int) ($_SESSION['last_order_id'] ?? 0);
+    $order = findOrder($orderId);
     if (!$order || !in_array($order['token'], $_SESSION['order_tokens'] ?? [], true)) { http_response_code(404); render('error', ['title' => 'Заказ не найден', 'message' => 'Вернитесь к меню.']); return; }
+    $cancelError = ''; $cancelReason = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $cancelReason = postText('reason');
+        if (!validCsrf()) { http_response_code(403); $cancelError = 'Форма устарела. Обновите страницу.'; }
+        else try {
+            if ((string) $order['version'] !== postText('version')) throw new DomainException('Заказ уже изменён. Проверьте текущий статус перед отменой.');
+            if (postText('cancel_confirm') !== '1') throw new InvalidArgumentException('Подтвердите отмену заказа.');
+            cancelCustomerOrder($order, $cancelReason);
+            redirect('/order-success');
+        } catch (DomainException $error) { http_response_code(409); $cancelError = $error->getMessage(); }
+        catch (InvalidArgumentException $error) { http_response_code(422); $cancelError = $error->getMessage(); }
+        $order = findOrder((int) $order['id']) ?? $order;
+    }
+    $canCancel = !$order['anonymized'] && $order['status'] === 'new';
+    $contactToCancel = !$order['anonymized'] && in_array($order['status'], ['contacted', 'processing', 'ready', 'courier'], true);
+    $csrf = $_SESSION['csrf'];
     $publicStatus = in_array($order['status'], ['new', 'contacted', 'processing'], true) ? 'В обработке' : orderStatusLabels()[$order['status']];
     $contacts = getSettings('contacts');
+    $contactPhone = $contacts['phone'];
+    $contactPhoneHref = 'tel:' . preg_replace('/[^+0-9]/', '', $contactPhone);
     $address = $order['receiving'] === 'pickup' ? $contacts['city'] . ', ' . $contacts['street'] : implode(', ', array_filter([
         $contacts['city'], $order['customer']['street'] ?? '', $order['customer']['house'] ?? '',
         empty($order['customer']['apartment']) ? '' : 'кв. ' . $order['customer']['apartment']
     ]));
     $receivingTime = $order['agreed_at'] ?: $order['requested_at'];
     $receivingTime = $receivingTime ? orderMailDate($receivingTime) : 'По готовности';
-    render('order-success', compact('order', 'publicStatus', 'address', 'receivingTime'));
+    render('order-success', compact('order', 'publicStatus', 'address', 'receivingTime', 'canCancel', 'contactToCancel', 'csrf', 'cancelError', 'cancelReason', 'contactPhone', 'contactPhoneHref'));
 }
 
 function privacyController(): void

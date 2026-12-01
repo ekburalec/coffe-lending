@@ -247,6 +247,7 @@ dist/                    ← результат сборки, не в git, ру�
 |----------|---------------|
 | [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
 | [docs/modules/order-availability.md](docs/modules/order-availability.md) | График до полуночи и автоматическая видимость кнопок добавления |
+| [docs/modules/customer-order-cancel.md](docs/modules/customer-order-cancel.md) | Клиентская отмена нового заказа с причиной и подтверждением |
 | [docs/modules/orders.md](docs/modules/orders.md) | Оформление и серверные заказы |
 | [docs/modules/admin-orders.md](docs/modules/admin-orders.md) | Список, карточка и канбан заказов |
 | [docs/modules/visual-editor.md](docs/modules/visual-editor.md) | Верхняя панель на сайте после входа, inline-ввод, форматирование, фото/alt и просмотр |

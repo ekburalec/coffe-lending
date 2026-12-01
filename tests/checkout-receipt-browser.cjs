@@ -18,7 +18,7 @@ async page => {
         guest.waitForURL(base + '/order-success'),
         guest.getByRole('button', {name: 'Оформить заказ', exact: true}).click()
     ]);
-    if (await guest.locator('form,input').count()) throw new Error('Form must disappear');
+    if (await guest.locator('form[action="/checkout"],input[name="first_name"]').count()) throw new Error('Checkout form must disappear');
     if (!(await guest.getByRole('status').innerText()).includes('В обработке')) throw new Error('Status missing');
     const summary = await guest.locator('#order-summary').innerText();
     if (!summary.includes('Капучино') || !summary.includes('270') || !summary.includes('Самовывоз')) throw new Error('Incomplete receipt');

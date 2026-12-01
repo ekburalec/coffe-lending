@@ -6,6 +6,7 @@ return [
     'GET /checkout' => 'checkoutController',
     'POST /checkout' => 'checkoutController',
     'GET /order-success' => 'orderSuccessController',
+    'POST /order-success/cancel' => 'orderSuccessController',
     'GET /privacy' => 'privacyController',
     'GET /admin/orders' => 'adminOrdersController',
     'POST /admin/orders' => 'adminOrdersController',

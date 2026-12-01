@@ -112,7 +112,7 @@ def run():
             assert status == 200 and 'VP-000001' in html, html
             assert 'Статус заявки:' in html and 'В обработке' in html and 'id="order-summary"' in html
             assert 'Американо' in html and 'Ленина' in html and '580 ₽' in html
-            assert '<form' not in html and 'Вернуться в кофейню' in html
+            assert 'action="/checkout"' not in html and 'name="first_name"' not in html and 'Вернуться в кофейню' in html
             assert request('/checkout', post)[0] == 200
             assert db.execute('SELECT COUNT(*) FROM orders').fetchone()[0] == 1
             customer = json.loads(db.execute('SELECT customer FROM orders').fetchone()[0])
@@ -198,6 +198,47 @@ def run():
             assert restored_status == 200, re.findall(r'<p class="admin__message"[^>]*>(.*?)</p>', restored_html)
             db.close(); db = sqlite3.connect(str(Path(directory) / 'site.sqlite'))
             assert db.execute('SELECT COUNT(*) FROM order_mail_queue').fetchone()[0] == 0
+            # Customer cancellation uses only the owner's session and the current new version.
+            def customer_order():
+                owner = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+                checkout = request('/checkout', opener=owner)[1]
+                token = field(checkout, 'csrf')
+                cart = request('/checkout', dict(csrf=token, action='cart', receiving='pickup', **{'quantities[americano]': 2}), owner)[1]
+                success = request('/checkout', dict(csrf=token, action='place', request_key=field(cart, 'request_key'), fingerprint=field(cart, 'fingerprint'), first_name='Отмена тест', phone='+79001234567', consent=1), owner)[1]
+                number = int(re.search(r'<h1>Заказ VP-([0-9]+)', success).group(1))
+                return owner, number, dict(csrf=field(success, 'csrf'), order_id=field(success, 'order_id'), version=field(success, 'version'), cancel_confirm=1, reason='Заказ оформлен ошибочно')
+            owner, cancel_id, cancel_post = customer_order()
+            assert request('/order-success/cancel', dict(cancel_post, csrf='wrong'), owner)[0] == 403
+            assert request('/order-success/cancel', dict(cancel_post, reason='   '), owner)[0] == 422
+            assert request('/order-success/cancel', dict(cancel_post, reason='я' * 1001), owner)[0] == 422
+            assert request('/order-success/cancel', dict(cancel_post, cancel_confirm=0), owner)[0] == 422
+            assert request('/order-success/cancel', dict(cancel_post, version=999), owner)[0] == 409
+            stranger = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+            stranger_csrf = field(request('/checkout', opener=stranger)[1], 'csrf')
+            assert request('/order-success/cancel', dict(cancel_post, csrf=stranger_csrf), stranger)[0] == 404
+            assert db.execute('SELECT status FROM orders WHERE id=?', (cancel_id,)).fetchone()[0] == 'new'
+            status, cancelled, _ = request('/order-success/cancel', cancel_post, owner)
+            assert status == 200 and 'отменён</h1>' in cancelled and 'id="order-summary"' in cancelled
+            assert 'data-customer-cancel-open' not in cancelled and 'action="/order-success/cancel"' not in cancelled
+            assert db.execute('SELECT status,version FROM orders WHERE id=?', (cancel_id,)).fetchone() == ('cancelled', 2)
+            assert db.execute('SELECT finished_at FROM orders WHERE id=?', (cancel_id,)).fetchone()[0]
+            assert db.execute("SELECT actor,message FROM order_events WHERE order_id=? ORDER BY id DESC LIMIT 1", (cancel_id,)).fetchone() == ('customer', 'Клиент отменил заказ: Новый → Отменён. Причина: Заказ оформлен ошибочно')
+            assert request('/order-success/cancel', cancel_post, owner)[0] == 409
+            assert request('/order-success/cancel', dict(cancel_post, version=2), owner)[0] == 409
+            assert db.execute("SELECT COUNT(*) FROM order_events WHERE order_id=? AND message LIKE 'Клиент отменил%'", (cancel_id,)).fetchone()[0] == 1
+            owner, active_id, active_post = customer_order()
+            assert request('/order-success/cancel', dict(active_post, order_id=cancel_id), owner)[0] == 404
+            login_page = request('/admin/login', opener=manager)[1]
+            assert request('/admin/login', dict(csrf=field(login_page, 'csrf'), username='ordertest', password='QA-orders-L9!temporary-G7!only'), manager)[0] == 200
+            current_csrf = field(request('/admin/orders?id=' + str(active_id), opener=manager)[1], 'csrf')
+            moved = request('/admin/orders/move', dict(csrf=current_csrf, id=active_id, version=1, status='contacted'), manager)
+            assert moved[0] == 200 and json.loads(moved[1])['version'] == 2
+            conflict = request('/order-success/cancel', active_post, owner)
+            assert conflict[0] == 409, (conflict[0], db.execute('SELECT status,version FROM orders WHERE id=?', (active_id,)).fetchone(), active_post['version'])
+            assert request('/order-success/cancel', dict(active_post, version=2), owner)[0] == 409
+            active_page = request('/order-success', opener=owner)[1]
+            assert 'Для отмены свяжитесь с кофейней' in active_page and 'href="tel:' in active_page
+            assert 'data-customer-cancel-open' not in active_page
             if '--serve' in sys.argv:
                 print(f'QA_READY http://localhost:{PORT} user=ordertest password=QA-orders-L9!temporary-G7!only', flush=True)
                 while True:

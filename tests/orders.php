@@ -73,3 +73,17 @@ foreach (['delivery', 'pickup'] as $receiving) {
 }
 checkOrder(orderStatusLabels()['ready'] === 'Готов', 'Shared ready label');
 echo "PASS: shared ready stage, no skipping, pickup/delivery completion, contents locked\n";
+
+$customerCancellation = insertOrder($customer, orderQuote(['americano' => 2], 'pickup'), 'pickup', bin2hex(random_bytes(32)));
+cancelCustomerOrder($customerCancellation, 'Заказ оформлен ошибочно');
+$cancelled = findOrder((int) $customerCancellation['id']);
+checkOrder($cancelled['status'] === 'cancelled' && $cancelled['version'] === 2, 'Customer cancels a new order');
+checkOrder(end($cancelled['events'])['actor'] === 'customer', 'Customer cancellation audit actor');
+try { cancelCustomerOrder($customerCancellation, 'Повтор'); throw new RuntimeException('Repeated stale cancellation'); } catch (DomainException $expected) {}
+$active = insertOrder($customer, orderQuote(['americano' => 2], 'delivery'), 'delivery', bin2hex(random_bytes(32)));
+foreach (['contacted', 'processing', 'ready', 'courier', 'delivered'] as $next) {
+    changeOrderStatus($active, $next); $active = findOrder((int) $active['id']);
+    try { cancelCustomerOrder($active, 'Отменить'); throw new RuntimeException('Customer cancelled at ' . $next); } catch (DomainException $expected) {}
+    checkOrder(findOrder((int) $active['id'])['status'] === $next, 'Customer denial leaves manager status intact');
+}
+echo "PASS: customer new-only cancellation, audit actor, stale version, all delivery stages protected\n";

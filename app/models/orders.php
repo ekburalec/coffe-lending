@@ -67,7 +67,7 @@ function insertOrder(array $customer, array $quote, string $receiving, string $k
     } catch (Throwable $error) { $pdo->rollBack(); throw $error; }
 }
 
-function updateOrderRecord(array $order, array $changes, string $message, ?array $items = null): void
+function updateOrderRecord(array $order, array $changes, string $message, ?array $items = null, string $actor = 'manager'): void
 {
     $pdo = database();
     $pdo->beginTransaction();
@@ -86,7 +86,7 @@ function updateOrderRecord(array $order, array $changes, string $message, ?array
         $query->execute($values);
         if ($query->rowCount() !== 1) throw new DomainException('Заказ изменён в другой вкладке. Обновите страницу.');
         if ($items !== null) storeOrderItems((int) $order['id'], $items);
-        orderEvent((int) $order['id'], $message);
+        orderEvent((int) $order['id'], $message, $actor);
         $pdo->commit();
     } catch (Throwable $error) { $pdo->rollBack(); throw $error; }
 }

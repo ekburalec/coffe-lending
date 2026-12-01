@@ -122,6 +122,15 @@ function editableOrder(array $order): bool
     return !$order['anonymized'] && in_array($order['status'], ['new', 'contacted', 'processing'], true);
 }
 
+function cancelCustomerOrder(array $order, string $reason): void
+{
+    if ($order['anonymized'] || $order['status'] !== 'new') throw new DomainException('Самостоятельная отмена уже недоступна. Для отмены свяжитесь с кофейней.');
+    $reason = trim($reason);
+    if ($reason === '' || mb_strlen($reason) > 1000) throw new InvalidArgumentException('Укажите причину отмены — от 1 до 1000 символов.');
+    updateOrderRecord($order, ['status' => 'cancelled', 'finished_at' => date('Y-m-d H:i:s')],
+        'Клиент отменил заказ: Новый → Отменён. Причина: ' . $reason, null, 'customer');
+}
+
 function orderEditSummary(array $order, array $customer, array $quote): string
 {
     $old = array_map(fn ($item) => $item['name'] . ' × ' . $item['quantity'], $order['items']);

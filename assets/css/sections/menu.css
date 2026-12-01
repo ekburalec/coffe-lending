@@ -31,16 +31,17 @@
 
 /* Высокие фотопанели по видеореференсу; товары остаются на полной ширине. */
 .menu__covers { display: flex; gap: var(--space-2); width: 100%; max-width: var(--menu-cover-list-width); height: var(--menu-cover-height); margin: var(--space-6) auto 0; padding: var(--space-1); overflow-x: auto; }
-.menu.is-image-accordion .menu__category-title { flex: 1 1 0; min-width: var(--menu-cover-rail-width); height: 100%; transition: flex-grow var(--menu-cover-duration) var(--disclosure-easing); }
+.menu.is-image-accordion .menu__category-title { flex: 1 1 0; min-width: var(--menu-cover-rail-width); height: 100%; transition: flex-grow var(--menu-cover-duration) var(--menu-cover-easing); }
 .menu.is-image-accordion .menu__category-title.is-active { flex-grow: 4; }
 .menu.is-image-accordion .menu__category-toggle { position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-md); background: var(--menu-category-toggle-bg); color: var(--menu-cover-text-color); isolation: isolate; }
 .menu.is-image-accordion .menu__category-toggle::after { position: absolute; inset: 0; z-index: 0; background: var(--menu-cover-shade); content: ''; pointer-events: none; }
 .menu.is-image-accordion .menu__category-toggle[aria-expanded="true"] { box-shadow: inset 0 0 0 var(--focus-width) var(--menu-category-toggle-open-border); }
-.menu.is-image-accordion .menu__cover-image { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--menu-cover-duration) var(--disclosure-easing); }
+.menu.is-image-accordion .menu__cover-image { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--menu-cover-duration) var(--menu-cover-easing); }
 .menu.is-image-accordion .menu__category-toggle:hover .menu__cover-image { transform: scale(1.05); }
-.menu.is-image-accordion .menu__category-label { position: absolute; left: 50%; bottom: var(--menu-cover-label-inset); z-index: 1; max-height: calc(100% - 2 * var(--menu-cover-label-inset)); font-size: var(--menu-cover-rail-text-size); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; }
-.menu.is-image-accordion .is-active .menu__category-label { left: var(--menu-cover-label-inset); max-width: calc(100% - 2 * var(--menu-cover-label-inset)); max-height: none; font-size: var(--menu-cover-title-size); writing-mode: horizontal-tb; transform: none; white-space: normal; }
-.menu.is-image-accordion .menu__category-meta { position: absolute; top: var(--space-4); inset-inline-end: var(--space-1); z-index: 1; }
+.menu.is-image-accordion .menu__category-label { position: absolute; left: 50%; bottom: var(--menu-cover-label-inset); z-index: 1; width: max-content; max-width: calc(var(--menu-cover-height) - 2 * var(--menu-cover-label-inset)); font-size: var(--menu-cover-rail-text-size); line-height: var(--menu-cover-label-line-height); color: var(--menu-cover-text-color); transform-origin: left bottom; transform: translateX(calc(0.5em * var(--menu-cover-label-line-height))) rotate(-90deg); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: var(--space-1); transition: transform var(--menu-cover-duration) var(--menu-cover-easing), left var(--menu-cover-duration) var(--menu-cover-easing), max-width var(--menu-cover-duration) var(--menu-cover-easing), font-size var(--menu-cover-duration) var(--menu-cover-easing), color var(--transition-fast), text-decoration-color var(--transition-fast); }
+.menu.is-image-accordion .is-active .menu__category-label { left: var(--menu-cover-label-inset); max-width: calc(100% - 2 * var(--menu-cover-label-inset)); font-size: var(--menu-cover-title-size); transform: translateX(0) rotate(0deg); }
+.menu.is-image-accordion .menu__category-toggle:hover .menu__category-label, .menu.is-image-accordion .menu__category-toggle:focus-visible .menu__category-label { color: var(--menu-cover-hover-color); text-decoration-color: currentColor; }
+.menu.is-image-accordion .menu__category-meta { position: absolute; top: var(--space-4); inset-inline-end: var(--space-1); z-index: 1; transition: inset-inline-end var(--menu-cover-duration) var(--menu-cover-easing); }
 .menu.is-image-accordion .is-active .menu__category-meta { inset-inline-end: var(--space-4); }
 .menu.is-image-accordion .menu__category-count { background: var(--menu-cover-badge-bg); color: var(--menu-cover-text-color); }
 .menu.is-image-accordion .menu__category-chevron { display: none; }
@@ -49,4 +50,4 @@
 .menu.is-image-accordion .menu__category-body { grid-template-columns: minmax(0, 1fr); }
 .menu.is-image-accordion .menu__visual { display: none; }
 @media (min-width: 640px) { .menu__covers { gap: var(--space-3); } .menu__selection-title { padding-inline: var(--space-6); padding-top: var(--space-6); } }
-@media (prefers-reduced-motion: reduce) { .menu.is-image-accordion .menu__category-title, .menu.is-image-accordion .menu__cover-image { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .menu.is-image-accordion .menu__category-title, .menu.is-image-accordion .menu__cover-image, .menu.is-image-accordion .menu__category-label, .menu.is-image-accordion .menu__category-meta { transition: none; } }

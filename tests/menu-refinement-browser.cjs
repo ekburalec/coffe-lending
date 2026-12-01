@@ -7,7 +7,7 @@ async page => {
   await page.setViewportSize({width,height:900});
   for(const button of await page.locator('[data-catalog-toggle]').all()){
    if(await button.getAttribute('aria-expanded')!=='true') await button.click();
-   await page.waitForTimeout(550);
+   await page.waitForTimeout(750);
    const geometry=await page.locator('[data-catalog-covers]').evaluate(c=>{
     const rect=c.getBoundingClientRect();
     const labels=[...c.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect(), l=b.querySelector('.menu__category-label').getBoundingClientRect();return {left:l.left-r.left,right:r.right-l.right,bottom:r.bottom-l.bottom,top:l.top-r.top};});
@@ -32,12 +32,12 @@ async page => {
  await summary.click();
  await summary.focus();
  await page.setViewportSize({width:1440,height:900});
- await page.waitForTimeout(600);
+ await page.waitForTimeout(750);
  if(!await page.locator('#coffee [data-product-focus]').first().evaluate(n=>n===document.activeElement)) throw Error('Resize focus');
  await page.locator('[data-catalog-covers]').screenshot({path:'var/video-analysis/catalog-1020-desktop.png'});
  await page.setViewportSize({width:375,height:900});
  if(!await page.locator('#coffee [data-product-details]').first().evaluate(n=>n.open)) throw Error('Compact expansion lost');
- await page.waitForTimeout(600);
+ await page.waitForTimeout(750);
  await page.locator('[data-catalog]').screenshot({path:'var/video-analysis/catalog-1020-mobile.png'});
  if(errors.length) throw Error(errors.join('\n'));
  return {passed:true,widths:checks,checks:'All category labels inset, max width 1020, no overflow, compact disclosure, desktop full descriptions, resize focus and state'};

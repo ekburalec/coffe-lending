@@ -10,7 +10,7 @@ async page => {
     const toggle = id => page.locator('[data-catalog-toggle][aria-controls="catalog-panel-' + id + '"]');
     const select = async id => {
         if (await toggle(id).getAttribute('aria-expanded') !== 'true') await toggle(id).click();
-        await page.waitForTimeout(550);
+        await page.waitForTimeout(750);
         if (await page.locator('[data-catalog-category]:visible').count() !== 1 || !await page.locator('#' + id).isVisible()) throw new Error('Single category selection ' + id);
     };
     if (await toggle('coffee').getAttribute('aria-expanded') !== 'true') throw new Error('Initial coffee');
@@ -28,7 +28,7 @@ async page => {
     await page.keyboard.press('Home');
     if (await toggle('coffee').getAttribute('aria-expanded') !== 'true') throw new Error('Home keyboard');
     await toggle('desserts').press('Enter');
-    await page.waitForTimeout(550);
+    await page.waitForTimeout(750);
     await page.locator('[data-order-add="cheesecake"]').click();
     await page.locator('[data-order-add="cheesecake"]').focus();
     await toggle('coffee').evaluate(b => b.click());

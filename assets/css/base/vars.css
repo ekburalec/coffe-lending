@@ -522,7 +522,10 @@
     --menu-cover-height: clamp(260px, 30vw, 340px);
     --menu-cover-label-inset: clamp(16px, 2.5vw, 32px);
     --menu-cover-rail-width: 56px;
-    --menu-cover-duration: 500ms;
+    --menu-cover-duration: 650ms;
+    --menu-cover-easing: var(--ease-out);
+    --menu-cover-label-line-height: 1.1;
+    --menu-cover-hover-color: var(--color-dark-accent);
     --menu-cover-panel-shift: 8px;
     --menu-cover-rail-text-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
     --menu-cover-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);

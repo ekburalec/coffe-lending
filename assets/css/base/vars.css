@@ -605,3 +605,18 @@
     --menu-item-active-bg: var(--color-dark-muted);
     --menu-item-hover-color: var(--color-dark-bg);
 }
+/* design-tweaker: отдельная служебная панель, палитра сайта не меняется. */
+:root, .dark-mode {
+    --tweaker-bg: var(--color-card);
+    --tweaker-field-bg: var(--color-bg);
+    --tweaker-color: var(--color-heading);
+    --tweaker-muted: var(--color-text-muted);
+    --tweaker-border: var(--color-line);
+    --tweaker-accent: var(--color-accent);
+    --tweaker-on-accent: var(--color-on-accent);
+    --tweaker-width: 360px;
+    --tweaker-z: 35;
+    --tweaker-active-opacity: .85;
+    --tweaker-text-scale: 1;
+    --tweaker-noise-opacity: .03;
+}

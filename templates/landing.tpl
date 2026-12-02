@@ -219,5 +219,6 @@
                 </p>
             </div>
         </dialog>
+        <?php if ($visualPreview): require __DIR__ . '/partials/design-tweaker.tpl'; endif; ?>
     </body>
 </html>

@@ -1,3 +1,4 @@
+import { initDesignTweaker } from './modules/design-tweaker.js';
 import { initNotify } from './modules/notify.js';
 import { initVisualEditor } from './modules/visual-editor.js';
 import { initOrderPreview } from './modules/order-preview.js';
@@ -16,6 +17,7 @@ import { initScrollReveal } from './modules/scroll-reveal.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotify();
+    initDesignTweaker();
     initVisualEditor();
     initOrderPreview();
     initOrderAvailability();

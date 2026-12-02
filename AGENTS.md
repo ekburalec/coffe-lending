@@ -245,6 +245,7 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/modules/design-tweaker.md](docs/modules/design-tweaker.md) | Предпросмотр типографики, ритма и формы; импорт/экспорт без изменения палитры |
 | [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
 | [docs/modules/scroll-reveal.md](docs/modules/scroll-reveal.md) | Однократное плавное появление блоков при прокрутке |
 | [docs/modules/catalog-accordion.md](docs/modules/catalog-accordion.md) | Фотокатегории на широком экране, вертикальный аккордеон на телефоне, фокус и якоря |

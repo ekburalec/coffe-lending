@@ -1,0 +1,48 @@
+.design-tweaker {
+    position: fixed;
+    inset: var(--space-2) var(--space-2) var(--space-2) auto;
+    z-index: var(--tweaker-z);
+    width: min(var(--tweaker-width), calc(100vw - var(--space-4)));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--line-width) solid var(--tweaker-border);
+    border-radius: var(--radius-sm);
+    background: var(--tweaker-bg);
+    color: var(--tweaker-color);
+    box-shadow: var(--shadow-soft);
+    font: var(--weight-regular) var(--text-small) / var(--leading-body) var(--font-body);
+}
+.design-tweaker[hidden], .design-tweaker__launcher[hidden] { display: none; }
+.design-tweaker__header, .design-tweaker__footer { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4); flex-shrink: 0; }
+.design-tweaker__header { justify-content: space-between; border-bottom: var(--line-width) solid var(--tweaker-border); }
+.design-tweaker__title { font: inherit; font-weight: var(--weight-semibold); }
+.design-tweaker__body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: var(--space-4); }
+.design-tweaker__group { min-width: 0; margin: 0 0 var(--space-5); padding: var(--space-4) 0 0; border: 0; border-top: var(--line-width) solid var(--tweaker-border); }
+.design-tweaker__group legend { padding-right: var(--space-2); font-size: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--tweaker-muted); }
+.design-tweaker__field { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1); margin-bottom: var(--space-3); }
+.design-tweaker__field select, .design-tweaker__field input { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.design-tweaker__field select { min-height: var(--control-size); border: var(--line-width) solid var(--tweaker-border); border-radius: var(--radius-sm); padding: var(--space-2); background: var(--tweaker-field-bg); color: var(--tweaker-color); font: inherit; }
+.design-tweaker__field input { accent-color: var(--tweaker-accent); }
+.design-tweaker__field output, .design-tweaker__hint { color: var(--tweaker-muted); }
+.design-tweaker__check { display: flex; gap: var(--space-2); align-items: center; min-height: var(--control-size); }
+.design-tweaker__check input { accent-color: var(--tweaker-accent); }
+.design-tweaker__palette { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+
+.design-tweaker__footer { flex-wrap: wrap; border-top: var(--line-width) solid var(--tweaker-border); background: var(--tweaker-field-bg); }
+.design-tweaker__button, .design-tweaker__close, .design-tweaker__launcher { border: var(--line-width) solid var(--tweaker-border); border-radius: var(--radius-sm); background: var(--tweaker-bg); color: var(--tweaker-color); padding: var(--space-2) var(--space-3); min-height: var(--control-size); font: inherit; cursor: pointer; }
+.design-tweaker__button--primary { background: var(--tweaker-accent); color: var(--tweaker-on-accent); }
+.design-tweaker__button:hover, .design-tweaker__close:hover, .design-tweaker__launcher:hover { border-color: var(--tweaker-accent); }
+.design-tweaker__button:active, .design-tweaker__launcher:active { opacity: var(--tweaker-active-opacity); }
+.design-tweaker__launcher { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: var(--tweaker-z); font: var(--text-small) var(--font-body); }
+.is-tweaker-active { font-size: calc(100% * var(--tweaker-text-scale)); }
+.is-tweaker-active .hero__title { font-family: var(--tweaker-hero-font, var(--font-heading)); }
+.is-tweaker-still *, .is-tweaker-still *::before, .is-tweaker-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.is-tweaker-noisy body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1; background-image: url('../../icons/design-noise.svg'); opacity: var(--tweaker-noise-opacity); }
+@media (prefers-reduced-motion: reduce) {
+    .is-tweaker-active *, .is-tweaker-active *::before, .is-tweaker-active *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.design-tweaker__color { display: flex; align-items: center; gap: var(--space-2); min-width: 0; cursor: pointer; }
+.design-tweaker__color input { width: var(--control-size); height: var(--control-size); flex-shrink: 0; border: var(--line-width) solid var(--tweaker-border); border-radius: var(--radius-sm); padding: var(--space-1); background: var(--tweaker-bg); cursor: pointer; }
+.design-tweaker__hex { display: block; color: var(--tweaker-muted); font-size: var(--text-eyebrow); }

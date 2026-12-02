@@ -18,3 +18,22 @@
 
 .orders__cancel-dialog { width: min(var(--admin-login-width), calc(100% - var(--space-6))); margin: auto; padding: var(--space-5); border: var(--line-width) solid var(--orders-border); border-radius: var(--radius-md); background: var(--orders-card-bg); color: var(--page-color); }
 .orders__cancel-dialog::backdrop { background: var(--order-preview-backdrop-bg); }
+
+.orders__table-scroll { overflow-x: auto; margin-block: var(--space-5); border: var(--line-width) solid var(--orders-border); border-radius: var(--radius-md); }
+.orders__table-scroll:focus-visible { outline: var(--focus-width) solid var(--admin-focus); outline-offset: var(--focus-offset); }
+.orders__table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+.orders__table th, .orders__table td { padding: var(--space-3); text-align: left; vertical-align: top; border-bottom: var(--line-width) solid var(--orders-border); }
+.orders__table th { background: var(--orders-column-bg); color: var(--admin-muted-color); font-weight: var(--weight-medium); white-space: nowrap; }
+.orders__table tr:last-child td { border-bottom: 0; }
+.orders__table td:first-child a { font-weight: var(--weight-semibold); }
+.orders__detail { display: block; margin-top: var(--space-1); color: var(--admin-muted-color); font-size: var(--text-eyebrow); }
+.orders__amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.orders__status { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--orders-column-bg); color: var(--admin-link-color); font-size: var(--text-eyebrow); font-weight: var(--weight-semibold); white-space: nowrap; }
+.orders__status--new { background: var(--admin-active-bg); color: var(--admin-active-color); }
+.orders__column { border-radius: var(--radius-md); }
+.orders__column-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-family: var(--font-body); font-weight: var(--weight-semibold); }
+.orders__column .orders__column-title { font-size: var(--text-small); }
+.orders__empty { padding: var(--space-5); color: var(--admin-muted-color); text-align: center; font-size: var(--text-small); }
+.orders__board .orders__card { box-shadow: var(--admin-shadow); border-inline-start: var(--space-1) solid var(--admin-link-color); }
+.orders__board .orders__card h3 { font-family: var(--font-body); font-size: var(--text-small); }
+.orders__filters label { display: grid; gap: var(--space-2); font-size: var(--text-small); font-weight: var(--weight-semibold); }

@@ -101,28 +101,29 @@
                     </figure>
                 </div>
             </section>
-            <section class="section section--surface delivery" id="delivery" aria-labelledby="delivery-title">
-                <div class="container scroll-reveal" data-scroll-reveal>
-                    <p class="section__eyebrow" data-content-key="copy-35" <?= visualTextAttributes('copy-35', $visualPreview) ?>><?= $copyHtml['copy-35'] ?></p>
-                    <h2 class="section__title" id="delivery-title" data-content-key="copy-36" <?= visualTextAttributes('copy-36', $visualPreview) ?>><?= $copyHtml['copy-36'] ?></h2>
-                    <p class="section__lead" data-content-key="copy-37" <?= visualTextAttributes('copy-37', $visualPreview) ?>><?= $copyHtml['copy-37'] ?></p>
-                    <?php require __DIR__ . '/partials/delivery.tpl'; ?>
-                    <p class="section__note delivery__note" data-content-key="copy-38" <?= visualTextAttributes('copy-38', $visualPreview) ?>><?= $copyHtml['copy-38'] ?></p>
-                </div>
-            </section>
-            <section class="location" id="location" aria-labelledby="location-title">
-                <div class="container location__heading">
-                    <div <?= visualManagedAttributes('contacts', $visualPreview) ?>>
-                        <h2 class="section__title" id="location-title">Как нас найти</h2>
-                        <address class="location__address"><?= e($map['address']) ?></address>
-                        <p class="location__hours"><?= e($hours['weekly']) ?>. <?= e($hours['today']) ?>.</p>
-                    </div>
-                    <a class="text-link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах<span class="sr-only"> (откроется в новой вкладке)</span></a>
-                </div>
-                <iframe class="location__map" src="<?= e($map['embed']) ?>" width="1200" height="480" loading="lazy" title="<?= $map['overview'] ? 'Карта Екатеринбурга' : 'Карта: ' . e($map['address']) ?>" referrerpolicy="no-referrer"></iframe>
-                <?php if ($map['overview']): ?><p class="container location__note">На карте показан Екатеринбург. Точное расположение кофейни требует уточнения.</p><?php endif; ?>
-            </section>
             <?php require __DIR__ . '/partials/reviews.tpl'; ?>
+            <section class="location" id="location" aria-labelledby="location-title">
+                <div class="container">
+                    <div class="location__card">
+                        <div class="location__heading" <?= visualManagedAttributes('contacts', $visualPreview) ?>>
+                            <h2 class="location__title" id="location-title">Как нас найти</h2>
+                            <address class="location__address"><span class="location__city"><?= e($contacts['city']) ?></span><?= e($contacts['street']) ?></address>
+                            <p class="location__today"><?= e($hours['today']) ?></p>
+                            <dl class="location__schedule">
+                            <?php foreach ($hours['groups'] as $day): ?>
+                                <div class="location__day"><dt><?= e($day['days']) ?></dt><dd><?= e($day['time']) ?></dd></div>
+                            <?php endforeach; ?>
+                            </dl>
+                            <a class="location__link" href="<?= e($map['link']) ?>" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах <span aria-hidden="true">↗</span><span class="sr-only"> (откроется в новой вкладке)</span></a>
+                        </div>
+                        <figure class="location__visual">
+                            <img class="location__map" src="<?= e(assetUrl('assets/icons/map-placeholder.svg')) ?>" width="840" height="720" alt="Декоративная схема кварталов с отметкой кофейни" loading="lazy">
+                            <figcaption class="location__map-label"><?= e($contacts['name']) ?></figcaption>
+                        </figure>
+                    </div>
+                    <p class="location__note">Декоративная схема, не точная карта местности.</p>
+                </div>
+            </section>
             <?php if ($faq): ?><section class="section faq" id="faq" aria-labelledby="faq-title">
                 <div class="container faq__inner">
                     <div>
@@ -151,7 +152,13 @@
                         <address><?= e($contacts['city']) ?>,<br><?= e($contacts['street']) ?></address>
                     </div>
                     <div class="site-footer__contacts">
-                        <div <?= visualManagedAttributes('hours', $visualPreview) ?>><h2 class="site-footer__title">Часы работы</h2><p><?= e($hours['weekly']) ?><br><?= e($hours['today']) ?></p></div>
+                        <div <?= visualManagedAttributes('hours', $visualPreview) ?>><h2 class="site-footer__title">Часы работы</h2>
+                            <dl class="site-footer__schedule">
+                            <?php foreach ($hours['groups'] as $group): ?>
+                                <div class="site-footer__schedule-row"><dt><?= e($group['days']) ?></dt><dd><?= e($group['time']) ?></dd></div>
+                            <?php endforeach; ?>
+                            </dl>
+                            <?php if ($hours['special']): ?><p class="site-footer__schedule-note"><?= e($hours['today']) ?></p><?php endif; ?></div>
                         <div <?= visualManagedAttributes('contacts', $visualPreview) ?>><h2 class="site-footer__title">Телефон</h2><p><?= e($contacts['phone']) ?></p></div>
                     </div>
                 </div>
@@ -219,6 +226,6 @@
                 </p>
             </div>
         </dialog>
-        <?php if ($visualPreview): require __DIR__ . '/partials/design-tweaker.tpl'; endif; ?>
+        <?php if (!empty($designTweaker)): require __DIR__ . '/partials/design-tweaker.tpl'; endif; ?>
     </body>
 </html>

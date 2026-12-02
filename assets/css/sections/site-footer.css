@@ -49,3 +49,8 @@
 .site-footer__social-link:focus-visible { outline: var(--focus-width) solid var(--site-footer-link-hover-bg); outline-offset: var(--focus-offset); }
 .site-footer__social-icon { display: block; width: var(--site-footer-social-icon-size); height: var(--site-footer-social-icon-size); fill: currentColor; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .site-footer__social-link { transition: none; } }
+
+.site-footer__schedule { display: grid; gap: var(--space-2); margin: 0; font-variant-numeric: tabular-nums; }
+.site-footer__schedule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-5); align-items: baseline; }
+.site-footer__schedule-row dd { margin: 0; color: var(--site-footer-title-color); white-space: nowrap; }
+.site-footer__schedule-note { margin-top: var(--space-3); }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="720" viewBox="0 0 840 720">
+<defs><pattern id="blocks" width="180" height="150" patternTransform="rotate(-10)" patternUnits="userSpaceOnUse"><rect x="18" y="16" width="62" height="46" rx="6" fill="#493b32"/><rect x="94" y="16" width="66" height="46" rx="6" fill="#493b32"/><rect x="18" y="76" width="142" height="54" rx="6" fill="#493b32"/></pattern></defs>
+<path fill="#30231c" d="M0 0h840v720H0z"/><path fill="url(#blocks)" d="M0 0h840v720H0z"/>
+<g transform="rotate(-10 420 360)"><g stroke="#66503f" stroke-width="18"><path d="M-100 140H940M-100 570H940M170-100V820M660-100V820"/></g><path d="M-100 385H940" stroke="#cab39a" stroke-width="30"/><path d="M440-100V820" stroke="#716257" stroke-width="20"/>
+<rect x="472" y="426" width="162" height="114" rx="22" fill="#716257"/><g fill="#cab39a" opacity=".55"><circle cx="505" cy="459" r="13"/><circle cx="539" cy="458" r="10"/><circle cx="591" cy="463" r="14"/><circle cx="516" cy="503" r="12"/><circle cx="561" cy="496" r="15"/><circle cx="604" cy="508" r="10"/></g></g>
+<circle cx="420" cy="365" r="58" fill="none" stroke="#edc79e" stroke-width="2" opacity=".35"/>
+<circle cx="420" cy="365" r="28" fill="#edc79e" opacity=".2"/>
+<path d="M420 367s-31-35-31-56a31 31 0 1 1 62 0c0 21-31 56-31 56Z" fill="#edc79e"/><circle cx="420" cy="310" r="11" fill="#30231c"/>
+</svg>

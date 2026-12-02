@@ -1,10 +1,10 @@
 <?php if ($key === 'reviews'): ?>
-<section class="admin__subsection" id="rating" aria-labelledby="rating-title"><h2 class="admin__category-title" id="rating-title">Рейтинг и источник</h2><p class="admin__lead">Укажите оценку, количество оценок и ссылку на реальный источник. Пустое значение рейтинга скрывает его на сайте.</p>
+<section class="admin__panel" id="rating" aria-labelledby="rating-title"><h2 class="admin__category-title" id="rating-title">Рейтинг и источник</h2><p class="admin__lead">Укажите оценку, количество оценок и ссылку на реальный источник. Пустое значение рейтинга скрывает его на сайте.</p>
 <form class="admin__form admin__form--fields" method="post" action="/admin/edit?section=rating" autocomplete="off"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="return_to" value="reviews">
 <?php render('admin/fields', ['fields' => $ratingFields]); ?>
 <button class="admin__button admin__button--submit" type="submit">Сохранить рейтинг</button></form></section>
 <?php endif; ?>
-<section class="admin__subsection" id="records" aria-labelledby="records-title"><h2 class="admin__category-title" id="records-title"><?= $key === 'reviews' ? 'Отзывы' : 'Частые вопросы' ?></h2>
+<section class="admin__panel" id="records" aria-labelledby="records-title"><h2 class="admin__category-title" id="records-title"><?= $key === 'reviews' ? 'Отзывы' : 'Частые вопросы' ?></h2>
 <p class="admin__lead"><?= $key === 'reviews' ? 'Карточки на сайте идут в этом порядке, по две на широком экране. Скрытые отзывы не видны на сайте; пустой блок сохраняется с сообщением «Отзывов пока нет».' : 'Вопросы на сайте идут в этом порядке. Скрытый вопрос остаётся в админке; на сайте и в разметке для поиска его нет.' ?></p>
 <?php if ($key === 'faq'): render('admin/reorder-help'); endif; ?>
 <ul class="admin__list"<?php if ($key === 'faq'): render('admin/reorder-attributes', compact('key', 'listOrderVersion', 'csrf')); endif; ?>>
@@ -22,7 +22,7 @@
 </ul>
 <?php if (!$rows): ?><p class="admin__lead"><?= $key === 'reviews' ? 'Пока нет отзывов. Добавьте реальный отзыв с источником или явно помеченный демо-пример.' : 'Пока нет вопросов.' ?></p><?php endif; ?>
 </section>
-<section class="admin__subsection" id="add-record" aria-labelledby="add-record-title"><h2 class="admin__category-title" id="add-record-title"><?= $key === 'reviews' ? 'Добавить отзыв' : 'Добавить вопрос' ?></h2>
+<section class="admin__panel" id="add-record" aria-labelledby="add-record-title"><h2 class="admin__category-title" id="add-record-title"><?= $key === 'reviews' ? 'Добавить отзыв' : 'Добавить вопрос' ?></h2>
 <form class="admin__form admin__form--fields" method="post" enctype="multipart/form-data" action="/admin/edit?section=<?= e($key) ?>" autocomplete="off"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="return_to" value="list">
 <?php render('admin/fields', ['fields' => $fields]); ?>
 <button class="admin__button admin__button--submit" type="submit"><?= $key === 'reviews' ? 'Добавить отзыв' : 'Добавить вопрос' ?></button></form></section>

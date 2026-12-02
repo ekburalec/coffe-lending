@@ -4,7 +4,7 @@ declare(strict_types=1);
 function visualEditorController(): void
 {
     requireAdmin();
-    redirect('/');
+    landingController(true);
 }
 
 function visualSessionController(): void
@@ -17,7 +17,7 @@ function visualSessionController(): void
 function visualPreviewController(): void
 {
     requireAdmin();
-    redirect('/');
+    redirect('/admin/visual-editor');
 }
 
 function saveVisualEditorController(): void

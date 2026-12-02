@@ -57,7 +57,7 @@ def run():
             return re.search(r'name="csrf" value="([a-f0-9]+)"', page).group(1)
 
         def state():
-            status, page, headers = request('/')
+            status, page, headers = request('/admin/visual-editor')
             assert status == 200
             return json.loads(html.unescape(re.search(r'data-state="([^"]+)"', page).group(1)))
 
@@ -80,16 +80,25 @@ def run():
             assert request('/admin/visual-editor/save', {'csrf': 'bad', 'changes': '[]'})[0] == 401
             assert request('/admin/visual-editor/session')[0] == 401
             assert 'Вход в админку' in request('/admin/visual-editor/preview')[1]
+            assert 'Вход в админку' in request('/?tweaker=1')[1]
             guest_page = request('/', opener=guest)
             assert 'data-visual-editor' not in guest_page[1] and 'data-visual-text=' not in guest_page[1]
             assert guest_page[2].get('Set-Cookie') is not None, 'Checkout CSRF needs a guest session'
             dashboard = request('/admin/login', {'csrf': csrf(login), 'username': 'visualtest', 'password': password})[1]
+            assert 'Панель управления' in dashboard and 'data-visual-editor' not in dashboard
+            assert 'href="/admin/visual-editor"' in dashboard
+            assert 'data-tweaker-open' in request('/?tweaker=1')[1]
+            assert 'data-tweaker-open' not in request('/')[1]
+            for path in ['/', '/#copy-1', '/?tweaker=1']:
+                plain = request(path)[1]
+                assert 'data-visual-editor' not in plain and 'data-visual-text=' not in plain
             token = csrf(dashboard)
             status, shell, headers = request('/admin/visual-editor')
             assert status == 200 and "frame-ancestors 'none'" in headers['Content-Security-Policy']
             assert 'no-store' in headers['Cache-Control']
-            assert 'data-visual-editor' in shell and shell.count('<iframe') == 1 and 'class="site-footer__map-frame"' in shell
+            assert 'data-visual-editor' in shell and shell.count('<iframe') == 0
             assert 'data-site-header' in shell and 'data-visual-controls' in shell
+            assert 'data-tweaker-open' not in shell
             assert headers['Vary'] == 'Cookie'
             preview_headers = request('/admin/visual-editor/preview')[2]
             assert "frame-ancestors 'none'" in preview_headers['Content-Security-Policy']
@@ -103,7 +112,7 @@ def run():
             cookie.path = '/admin'
             jar.set_cookie(cookie)
             assert 'data-visual-editor' not in request('/')[1]
-            assert 'Управление кофейней' in request('/admin')[1]
+            assert 'Панель управления' in request('/admin')[1]
             cookie = next(cookie for cookie in jar if cookie.name == 'coffee_admin')
             assert cookie.path == '/' and cookie.value == old_id
             assert len(list(jar)) == 1
@@ -142,6 +151,7 @@ def run():
             assert save([stale])[0] == 409
             assert '<strong>кофейне</strong>' in request('/')[1]
             assert 'Изменить на странице' in request('/admin/edit?section=content&id=copy-1')[1]
+            assert 'href="/admin/visual-editor#copy-1"' in request('/admin/edit?section=content&id=copy-1')[1]
 
             # Текст с HTML-подобными символами из прежней версии остаётся текстом.
             db = sqlite3.connect(str(Path(directory) / 'site.sqlite'))

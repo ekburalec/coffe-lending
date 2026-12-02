@@ -77,7 +77,7 @@ function validCsrf(): bool
 function adminPage(string $title, string $view, array $data = []): void
 {
     $sidebar = isset($_SESSION['admin']) ? adminNavigation() : [];
-    $sectionPanels = in_array($view, ['backups', 'smtp'], true) || ($view === 'editor' && ($data['key'] ?? '') === 'seo');
+    $sectionPanels = in_array($view, ['backups', 'smtp'], true) || ($view === 'editor' && (($data['key'] ?? '') === 'seo' || (in_array($data['key'] ?? '', ['reviews', 'faq'], true) && empty($data['editing']))));
     $tabs = [];
     foreach ($sidebar as $group) if ($group['active'] && count($group['tabs']) > 1) $tabs = $group['tabs'];
     $hasAdmin = isset($_SESSION['admin']);

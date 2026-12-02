@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function buildPhpDist(string $root): void
+function buildPhpDist(string $root, bool $withData = false): void
 {
     $config = getDeployConfig($root);
     $preview = $root . '/var/build-preview-' . bin2hex(random_bytes(6));
@@ -55,8 +55,12 @@ function buildPhpDist(string $root): void
         writeDistFile($dist, 'config/release.php', "<?php\nreturn true;\n");
         copyDeployFiles($root, $dist);
         foreach (['app', 'templates', 'config', 'bin'] as $private) writeDistFile($dist, $private . '/.htaccess', "Require all denied\n");
+        if ($withData) {
+            require_once __DIR__ . '/build-data.php';
+            buildDataDist($root, $dist);
+        }
         printReport($dist);
-        echo "PHP-дистрибутив готов. Рабочая БД, аккаунты, копии и загрузки в него не включены.\n";
+        echo $withData ? "Локальный дистрибутив с полной БД и фотографиями готов.\n" : "PHP-дистрибутив готов. Рабочая БД, аккаунты, копии и загрузки в него не включены.\n";
         if ($config['noindex']) echo "Предварительный режим: noindex; домен не задан или ещё не опубликован.\n";
     } finally {
         foreach (glob($preview . '/*') ?: [] as $file) if (is_file($file)) unlink($file);

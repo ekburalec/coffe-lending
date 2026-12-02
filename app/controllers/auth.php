@@ -4,7 +4,7 @@ declare(strict_types=1);
 function loginController(): void
 {
     startAdminSession();
-    if (isset($_SESSION['admin'])) redirect('/');
+    if (isset($_SESSION['admin'])) redirect('/admin');
     $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $key = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
@@ -24,7 +24,7 @@ function loginController(): void
                 $_SESSION['admin'] = $admin['id'];
                 $_SESSION['password_version'] = hash('sha256', $admin['password_hash']);
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
-                redirect('/');
+                redirect('/admin');
             }
             recordLoginFailure($key);
             $error = 'Не удалось войти. Проверьте логин и пароль.';
@@ -50,8 +50,8 @@ function logoutController(): void
 function dashboardController(): void
 {
     requireAdmin();
-    $sections = array_values(array_filter(adminNavigation(), fn (array $group): bool => $group['key'] !== 'home'));
-    adminPage('Управление кофейней', 'dashboard', ['sections' => $sections]);
+    $summary = orderDashboardSummary();
+    adminPage('Панель управления', 'dashboard', ['summary' => $summary]);
 }
 
 function passwordController(): void

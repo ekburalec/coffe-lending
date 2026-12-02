@@ -16,11 +16,32 @@ function openingHours(?DateTimeImmutable $now = null): array
             break;
         }
     }
-    $lines = [];
-    foreach ($hours as $row) $lines[] = $row['name'] . ': ' . (!empty($row['closed']) ? 'выходной' : $row['opens'] . '–' . $row['closes']);
-    $patterns = array_unique(array_map(fn (array $row): string => !empty($row['closed']) ? 'выходной' : $row['opens'] . '–' . $row['closes'], $hours));
-    $weekly = count($patterns) === 1 ? 'Ежедневно ' . reset($patterns) : implode('; ', $lines);
+    $groups = groupedOpeningHours($hours);
+    $weekly = implode('; ', array_map(fn (array $group): string => $group['days'] . ' ' . $group['time'], $groups));
     $todayText = !$today || !empty($today['closed']) ? 'Сегодня закрыто' : 'Сегодня ' . $today['opens'] . '–' . $today['closes'];
     if ($special && !empty($today['note'])) $todayText .= '. ' . $today['note'];
-    return ['weekly' => $weekly, 'today' => $todayText, 'special' => $special, 'rows' => $hours];
+    return ['weekly' => $weekly, 'today' => $todayText, 'special' => $special, 'rows' => $hours, 'groups' => $groups];
+}
+
+/** Объединяет только соседние дни с одинаковым режимом работы. */
+function groupedOpeningHours(array $hours): array
+{
+    $labels = [1 => 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    $groups = [];
+    foreach ($hours as $row) {
+        $day = (int) $row['id'];
+        $time = !empty($row['closed']) ? 'Выходной' : $row['opens'] . '–' . $row['closes'];
+        $last = array_key_last($groups);
+        if ($last !== null && $groups[$last]['time'] === $time && $groups[$last]['end'] + 1 === $day) {
+            $groups[$last]['end'] = $day;
+        } else {
+            $groups[] = ['start' => $day, 'end' => $day, 'time' => $time];
+        }
+    }
+    foreach ($groups as &$group) {
+        $group['days'] = $group['start'] === 1 && $group['end'] === 7 ? 'Ежедневно'
+            : $labels[$group['start']] . ($group['start'] !== $group['end'] ? '–' . $labels[$group['end']] : '');
+    }
+    unset($group);
+    return $groups;
 }

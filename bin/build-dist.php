@@ -17,7 +17,7 @@ $projectRoot = dirname(__DIR__);
 require __DIR__ . '/build-php.php';
 
 try {
-    buildPhpDist($projectRoot);
+    buildPhpDist($projectRoot, in_array('--with-data', $argv, true));
 } catch (RuntimeException $e) {
     fwrite(STDERR, "Ошибка сборки: " . $e->getMessage() . PHP_EOL);
     exit(1);

@@ -1,16 +1,19 @@
 <?php
 declare(strict_types=1);
 
-function landingController(): void
+function landingController(bool $visualEditor = false): void
 {
-    header('Cache-Control: no-cache');
+    $designTweaker = !$visualEditor && ($_GET['tweaker'] ?? null) === '1';
+    if ($designTweaker) requireAdmin();
+    header('Cache-Control: ' . ($visualEditor || $designTweaker ? 'no-store' : 'no-cache'));
     header('Vary: Cookie');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src https://yandex.ru https://api-maps.yandex.ru; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
     startAdminSession(false);
     $data = landingData();
+    $data['designTweaker'] = $designTweaker;
     $data['orderCsrf'] = $_SESSION['csrf'];
     $data['seo'] = landingSeo($data);
-    if (isset($_COOKIE['coffee_admin'])) {
+    if ($visualEditor) {
         startAdminSession();
         if (isset($_SESSION['admin'])) {
             $data['visualPreview'] = true;

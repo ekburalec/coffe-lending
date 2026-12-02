@@ -3,6 +3,7 @@
         <button class="visual-editor__toggle" type="button" data-visual-mode-toggle aria-pressed="true" aria-expanded="true" aria-controls="visual-controls" title="Включить или выключить редактирование">Редактор сайта</button>
         <div class="visual-editor__tools visual-editor__navigation">
             <a class="visual-editor__toggle" href="/admin">Админка</a>
+            <a class="visual-editor__toggle" href="/">На сайт</a>
             <form method="post" action="/admin/logout">
                 <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                 <button class="visual-editor__toggle" type="submit">Выйти</button>

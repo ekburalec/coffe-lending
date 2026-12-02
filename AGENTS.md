@@ -255,9 +255,9 @@ dist/                    ← результат сборки, не в git, ру�
 | [docs/modules/customer-order-cancel.md](docs/modules/customer-order-cancel.md) | Клиентская отмена нового заказа с причиной и подтверждением |
 | [docs/modules/orders.md](docs/modules/orders.md) | Оформление и серверные заказы |
 | [docs/modules/admin-orders.md](docs/modules/admin-orders.md) | Список, карточка и канбан заказов |
-| [docs/modules/visual-editor.md](docs/modules/visual-editor.md) | Верхняя панель на сайте после входа, inline-ввод, форматирование, фото/alt и просмотр |
+| [docs/modules/visual-editor.md](docs/modules/visual-editor.md) | Отдельный вход /admin/visual-editor, верхняя панель, inline-ввод, форматирование, фото/alt и просмотр |
 | [docs/modules/web-app.md](docs/modules/web-app.md) | Веб-приложение: манифест и иконки для «На экран Домой» |
-| [docs/modules/build-dist.md](docs/modules/build-dist.md) | PHP-дистрибутив, версии ресурсов и приватные данные |
+| [docs/modules/build-dist.md](docs/modules/build-dist.md) | PHP-дистрибутив, версии ресурсов, приватные данные и build-data.php: локальная полная копия --with-data |
 | [docs/modules/order-preview.md](docs/modules/order-preview.md) | Локальный состав заказа, пересчёт сумм, доступность и состояние без JS |
 | [docs/modules/order-drawer.md](docs/modules/order-drawer.md) | Боковая модальная корзина, открытие, закрытие, фокус и прокрутка |
 | [docs/modules/site-navigation.md](docs/modules/site-navigation.md) | Мобильная навигация, клавиатура, смена размера и состояние без JS |

@@ -139,3 +139,28 @@ function orderRateLimit(string $ip): void
     $query = database()->prepare('SELECT attempts FROM order_attempts WHERE ip_hash=?'); $query->execute([$key]);
     if ($query->fetchColumn() > 20) throw new InvalidArgumentException('Слишком много запросов. Повторите через час.', 429);
 }
+
+/** Сводка по текущим статусам и дате завершения, в часовом поясе приложения. */
+function orderDashboardSummary(?DateTimeImmutable $now = null): array
+{
+    $summary = ['new' => 0, 'active' => 0, 'today' => ['completed' => 0, 'amount' => 0, 'cancelled' => 0], 'week' => ['completed' => 0, 'amount' => 0, 'cancelled' => 0]];
+    if (!ordersInstalled()) return $summary;
+    $counts = database()->query("SELECT status, COUNT(*) AS quantity FROM orders GROUP BY status");
+    foreach ($counts as $row) {
+        if ($row['status'] === 'new') $summary['new'] = (int) $row['quantity'];
+        elseif (in_array($row['status'], ['contacted', 'processing', 'ready', 'courier'], true)) $summary['active'] += (int) $row['quantity'];
+    }
+    $now = ($now ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone(appConfig('timezone')));
+    $today = $now->setTime(0, 0);
+    $end = $today->modify('+1 day')->format('Y-m-d H:i:s');
+    $query = database()->prepare("SELECT
+        COALESCE(SUM(CASE WHEN status IN ('delivered', 'collected') THEN 1 ELSE 0 END), 0) AS completed,
+        COALESCE(SUM(CASE WHEN status IN ('delivered', 'collected') THEN total ELSE 0 END), 0) AS amount,
+        COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled
+        FROM orders WHERE finished_at >= ? AND finished_at < ?");
+    foreach (['today' => $today, 'week' => $today->modify('-6 days')] as $key => $start) {
+        $query->execute([$start->format('Y-m-d H:i:s'), $end]);
+        $summary[$key] = array_map('intval', $query->fetch());
+    }
+    return $summary;
+}

@@ -14,7 +14,7 @@ async (page) => {
     if (await page.locator('[data-visual-login]').isVisible() || await page.locator('[data-visual-message].is-error,.notify--error').count()) throw new Error('Initial preview showed a false error');
     const original = await heading.innerText();
     const oldPhoto = await preview.locator('[data-visual-image="image-0"]').getAttribute('src');
-    if (new URL(page.url()).pathname !== '/' || await page.locator('iframe:not(.site-footer__map-frame)').count()) throw new Error('Editor must run on the site without a frame');
+    if (new URL(page.url()).pathname !== '/admin/visual-editor' || await page.locator('iframe:not(.site-footer__map-frame)').count()) throw new Error('Editor must run at its separate URL without a frame');
     if (!await page.locator('[data-site-header] [data-visual-editor]').count()) throw new Error('Editor toolbar must be at the top of the site');
 
     await heading.fill('Кофе для встречи');

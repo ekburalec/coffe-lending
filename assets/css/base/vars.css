@@ -375,7 +375,9 @@
     --admin-compact-height: 34px;
     --admin-compact-font-size: 0.8125rem;
     --admin-panel-radius: 24px;
-    --admin-shadow: 0 5px 20px rgb(24 44 31 / 5%);
+    --admin-shadow: var(--shadow-soft);
+    --admin-panel-padding: clamp(20px, 2.5vw, 32px);
+    --admin-error-hover: var(--color-accent-dark);
     --admin-title-size: clamp(1.875rem, 1.5rem + 1vw, 2.375rem);
     --admin-brand-size: 1.5rem;
     --admin-disabled-opacity: .5;
@@ -619,4 +621,21 @@
     --tweaker-active-opacity: .85;
     --tweaker-text-scale: 1;
     --tweaker-noise-opacity: .03;
+}
+
+/* Карточка адреса: исходная кофейная палитра. */
+:root {
+    --location-panel-bg: var(--color-dark-surface);
+    --location-panel-color: var(--color-dark-text);
+    --location-panel-muted: var(--color-dark-muted);
+    --location-panel-line: var(--color-dark-line);
+    --location-card-radius: var(--radius-lg);
+    --location-card-space: clamp(24px, 4vw, 48px);
+    --location-address-size: clamp(2rem, 3.5vw, 3.5rem);
+}
+.dark-mode {
+    --location-panel-bg: var(--color-dark-surface);
+    --location-panel-color: var(--color-dark-text);
+    --location-panel-muted: var(--color-dark-muted);
+    --location-panel-line: var(--color-dark-line);
 }

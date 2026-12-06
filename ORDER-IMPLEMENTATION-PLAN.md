@@ -358,7 +358,7 @@ e-mail, адреса, количества и времени; имя не огр
 | --- | --- |
 | База | config/schema.sql, bin/migrate.php, docs/app/database-schema.md |
 | Сервер | app/controllers/orders.php, app/controllers/admin-orders.php, app/models/orders.php, app/services/orders.php, app/validators/orders.php |
-| Подключение | app/core/bootstrap.php, config/routes.php, config/admin-navigation.php, config/admin.php |
+| Подключение | app/core/bootstrap.php, config/routes.php, config/admin-navigation.php, config/admin-fields.php |
 | Каталог | app/validators/admin.php, templates/admin/fields.tpl, существующие сервисы каталога |
 | Оформление | templates/checkout.tpl, templates/order-success.tpl, templates/landing.tpl, templates/partials/cart-items.tpl |
 | Админка | templates/admin/orders.tpl, templates/admin/order.tpl, templates/admin/order-board.tpl, templates/admin/layout.tpl |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
 require dirname(__DIR__) . '/app/core/bootstrap.php';
 $applicationLock = applicationLock(true);
+requireCurrentDatabase();
 $records = json_decode(file_get_contents(APP_ROOT . '/config/demo-reviews.json'), true, 512, JSON_THROW_ON_ERROR);
 $fields = adminSections()['reviews']['fields'];
 foreach ($records as $record) {

@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Контакты и получение заказа в кофейне Вкусный повод"><title>Оформление заказа — Вкусный повод</title><link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="<?= e(assetUrl('assets/css/main.css')) ?>"></head>
 <body><main class="checkout" id="main"><a href="/">Вернуться в кофейню</a><h1>Оформление заказа</h1>
+<?php if ($testSite): ?><p class="checkout__notice" role="status">Тестовый сайт: заказы не выполняются. Вводите только вымышленные имя, телефон и адрес.</p><?php endif; ?>
 <?php if ($availability !== ''): ?><p class="checkout__notice" role="status" id="checkout-availability"><?= e($availability) ?></p><?php endif; ?>
 <?php if ($errors): ?><div class="checkout__error" role="alert"><?php foreach ($errors as $error): ?><p><?= e($error) ?></p><?php endforeach; ?></div><?php endif; ?>
 <section id="checkout-cart" aria-labelledby="cart-heading"><h2 id="cart-heading">Состав и получение</h2>

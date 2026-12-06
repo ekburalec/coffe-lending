@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 return [
+    ['key' => 'updates', 'title' => 'Обновления', 'href' => '/admin/updates', 'sections' => [], 'description' => 'Обновления базы данных: состояние, изменения и журнал запусков.'],
     ['key' => 'orders', 'title' => 'Заказы', 'href' => '/admin/orders', 'sections' => [], 'description' => 'Список, карточки и доска заказов.'],
     ['key' => 'order-settings', 'title' => 'Приём заказов', 'sections' => ['orders' => 'Настройки'], 'description' => 'Пауза, ограничения, реквизиты.'],
     ['key' => 'home', 'title' => 'Главная', 'href' => '/admin', 'sections' => [], 'description' => 'Все разделы управления сайтом.'],

@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory(prefix='coffee-review-') as directory:
         subprocess.run(['php', 'bin/migrate.php'], cwd=root, env=env, check=True, capture_output=True)
     migrate()
     db = sqlite3.connect(Path(directory) / 'site.sqlite')
-    db.execute('DELETE FROM schema_version WHERE version=6')
+    db.execute('DELETE FROM schema_version WHERE version>=6')
     old_title = 'Место для паузы и встреч'
     custom_lead = '<strong>Наш собственный текст</strong>'
     old_details = 'Для работы есть общий стол с розетками и Wi-Fi. Для разговоров и встреч есть отдельные столики.'

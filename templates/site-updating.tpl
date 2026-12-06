@@ -1,0 +1,2 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Обновление сайта"><title>Сайт обновляется</title><link rel="stylesheet" href="/assets/css/main.css"></head><body><main class="container"><h1>Сайт обновляется</h1><p>Попробуйте открыть страницу через несколько минут.</p></main></body></html>

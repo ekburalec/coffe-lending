@@ -7,7 +7,7 @@ DirectoryIndex index.php
 
 # PHP-приложение требует Apache 2.4 и mod_rewrite. Служебные каталоги закрыты.
 RewriteEngine On
-RewriteRule ^(?:app|templates|config|bin|var|docs|tests|\.git|\.github)(?:/|$) - [F,L]
+RewriteRule ^(?:app|templates|config|bin|var|data|uploads|docs|tests|\.git|\.github)(?:/|$) - [F,L]
 RewriteRule ^router\.php$ - [F,L]
 RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
 RewriteRule ^manifest\.webmanifest$ index.php [QSA,L]

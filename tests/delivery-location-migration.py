@@ -29,13 +29,13 @@ with tempfile.TemporaryDirectory(prefix='coffee-delivery-') as directory:
         payload = record()
         payload.update(text=text, format='inline' if inline else 'text')
         db.execute("UPDATE records SET payload=? WHERE kind='content' AND id='copy-39'", (json.dumps(payload, ensure_ascii=False),))
-        db.execute('DELETE FROM schema_version WHERE version=7')
+        db.execute('DELETE FROM schema_version WHERE version>=7')
         db.commit()
         migrate()
         assert record()['text'] == expected
         before = db.execute('SELECT * FROM records ORDER BY kind,id').fetchall()
         migrate()
         assert before == db.execute('SELECT * FROM records ORDER BY kind,id').fetchall()
-    assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 7
+    assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 9
     db.close()
 print('PASS: migration 7 updates defaults, preserves custom/inline text, remains idempotent')

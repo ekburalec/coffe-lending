@@ -79,7 +79,7 @@ def run():
             csrf = token(html)
             assert request("/admin/login", {"csrf": "wrong", "username": "testadmin", "password": password})[0] == 403
             status, html, _ = request("/admin/login", {"csrf": csrf, "username": "testadmin", "password": password})
-            assert status == 200 and 'data-visual-editor' in html
+            assert status == 200 and 'Панель управления' in html
             assert token(html) != csrf, "CSRF rotates after login"
             assert request("/config/seed.json")[0] == 404
             assert request("/var/site.sqlite")[0] == 404
@@ -88,7 +88,7 @@ def run():
             csrf = token(html)
             db = sqlite3.connect(str(Path(directory) / "site.sqlite"))
             assert db.execute("SELECT count(*) FROM records WHERE kind='products'").fetchone()[0] == 12
-            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 6
+            assert db.execute('SELECT MAX(version) FROM schema_version').fetchone()[0] == 9
             password_page = request('/admin/password')[1]
             assert '<h1 class="admin__title">Пароль</h1>' in password_page and 'autocomplete="new-password"' in password_page
             assert '<strong>testadmin</strong>' in password_page and 'php bin/create-admin.php НОВЫЙ_ЛОГИН --reset' in password_page
@@ -96,7 +96,7 @@ def run():
             old_hash = db.execute('SELECT password_hash FROM admins WHERE id=1').fetchone()[0]
             peer = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
             peer_csrf = token(request('/admin/login', opener=peer)[1])
-            assert 'data-visual-editor' in request('/admin/login', {'csrf': peer_csrf, 'username': 'testadmin', 'password': password}, opener=peer)[1]
+            assert 'Панель управления' in request('/admin/login', {'csrf': peer_csrf, 'username': 'testadmin', 'password': password}, opener=peer)[1]
             # Новый Argon2id-пароль может иметь тот же 72-байтовый префикс, что и прежний bcrypt.
             new_password = password + ' я ' if 'argon2id' in algorithms else ' ' + 'я' * 35 + ' '
             change = dict(csrf=token(password_page), current_password=password, new_password=new_password, confirm_password=new_password)
@@ -116,13 +116,13 @@ def run():
             assert db.execute('SELECT password_hash FROM admins WHERE id=1').fetchone()[0] != old_hash
             assert 'Вход в админку' in request('/admin/password', opener=peer)[1], 'Other sessions must expire'
             assert 'data-visual-editor' not in request('/', opener=peer)[1], 'Revoked sessions must lose the site editor'
-            assert 'Управление кофейней' in request('/admin')[1], 'Current session must survive'
+            assert 'Панель управления' in request('/admin')[1], 'Current session must survive'
             login_after_change = request('/admin/logout', {'csrf': token(changed_page)})[1]
             login_csrf = token(login_after_change)
             assert request('/admin/login', {'csrf': login_csrf, 'username': 'testadmin', 'password': password})[0] == 422
             assert request('/admin/login', {'csrf': login_csrf, 'username': 'testadmin', 'password': new_password.strip()})[0] == 422
             assert request('/admin/login', {'csrf': login_csrf, 'username': 'testadmin', 'password': new_password + 'x'})[0] == 422
-            assert 'data-visual-editor' in request('/admin/login', {'csrf': login_csrf, 'username': 'testadmin', 'password': new_password})[1]
+            assert 'Панель управления' in request('/admin/login', {'csrf': login_csrf, 'username': 'testadmin', 'password': new_password})[1]
             csrf_changed = token(request('/admin/password')[1])
             assert request('/admin/password', dict(csrf=csrf_changed, current_password=new_password, new_password=password, confirm_password=password))[0] == 200
             if 'argon2id' in algorithms:
@@ -138,7 +138,7 @@ def run():
             for attempt in range(5):
                 assert request('/admin/password', dict(change, csrf=csrf, current_password='incorrect'))[0] == 422
             assert request('/admin/password', dict(change, csrf=csrf))[0] == 429
-            assert 'Управление кофейней' in request('/admin')[1]
+            assert 'Панель управления' in request('/admin')[1]
             db.execute('DELETE FROM login_attempts')
             db.commit()
             assert 'href="#reviews"' in request('/')[1]
@@ -387,6 +387,8 @@ def run():
             assert "Новый адрес" in request("/llms-full.txt")[1]
             assert json.loads(request("/manifest.webmanifest")[1])["name"] == "Тест кофейня"
             db.execute("DELETE FROM records WHERE kind='content' AND id='faq-title'")
+            # Фиксированные поля дополняет версия 8, а не любой повторный запуск CLI.
+            db.execute('DELETE FROM schema_version WHERE version>=8')
             db.commit()
             subprocess.run(["php", "bin/migrate.php"], cwd=ROOT, env=env, check=True, capture_output=True)
             assert db.execute("SELECT count(*) FROM records WHERE kind='content' AND id='faq-title'").fetchone()[0] == 1

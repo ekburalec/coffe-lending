@@ -18,6 +18,10 @@ jobs:
           coverage: none
       - name: Integration checks
         run: python3 tests/integration.py
+      - name: Migration and recovery checks
+        run: |
+          php tests/migration-schema.php
+          python3 tests/migration-recovery-http.py
       - name: Build release
         run: php bin/build-dist.php
       - uses: actions/upload-artifact@v7

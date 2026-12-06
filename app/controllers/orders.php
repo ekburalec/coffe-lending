@@ -63,7 +63,7 @@ function checkoutController(): void
     $fields = adminFields($definitions, $customer, $errors, 'checkout');
     render('checkout', ['title' => 'Оформление заказа', 'csrf' => $_SESSION['csrf'], 'requestKey' => $_SESSION['order_key'],
         'quote' => $quote, 'products' => $products, 'quantities' => $quantities, 'comments' => $comments, 'receiving' => $receiving,
-        'pickupAddress' => getSettings('contacts')['street'], 'fields' => $fields, 'errors' => $errors, 'settings' => $settings, 'availability' => $availability]);
+        'pickupAddress' => getSettings('contacts')['street'], 'fields' => $fields, 'errors' => $errors, 'settings' => $settings, 'availability' => $availability, 'testSite' => testOrderDeployment()]);
 }
 
 function orderAvailabilityController(): void
@@ -105,7 +105,8 @@ function orderSuccessController(): void
     ]));
     $receivingTime = $order['agreed_at'] ?: $order['requested_at'];
     $receivingTime = $receivingTime ? orderMailDate($receivingTime) : 'По готовности';
-    render('order-success', compact('order', 'publicStatus', 'address', 'receivingTime', 'canCancel', 'contactToCancel', 'csrf', 'cancelError', 'cancelReason', 'contactPhone', 'contactPhoneHref'));
+    $testSite = testOrderDeployment();
+    render('order-success', compact('order', 'publicStatus', 'address', 'receivingTime', 'canCancel', 'contactToCancel', 'csrf', 'cancelError', 'cancelReason', 'contactPhone', 'contactPhoneHref', 'testSite'));
 }
 
 function privacyController(): void

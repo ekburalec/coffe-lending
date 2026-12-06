@@ -11,7 +11,19 @@ if (version_compare(PHP_VERSION, '8.2', '<') || $missing || !function_exists('im
 require dirname(__DIR__) . '/app/core/bootstrap.php';
 $applicationLock = applicationLock(false);
 echo 'PHP: ' . PHP_VERSION . "\nДанные: " . appConfig('data_dir') . "\nФото: " . appConfig('upload_dir') . "\n";
-echo 'Миграция: ' . database()->query('SELECT MAX(version) FROM schema_version')->fetchColumn() . "\n";
+if (!is_file(appConfig('data_dir') . '/site.sqlite')) {
+    fwrite(STDERR, "База ещё не создана. Первый запрос к сайту создаст её.\n");
+    exit(1);
+}
+database()->exec('PRAGMA query_only=ON');
+echo 'SQLite: ' . database()->query('SELECT sqlite_version()')->fetchColumn() . "\n";
+$versions = appliedMigrationVersions();
+echo 'Миграция БД: ' . ($versions ? max($versions) : 0) . "\n";
+try {
+    echo 'Версия кода: ' . count(applicationMigrations()) . "\n";
+    if (pendingApplicationMigrations()) { fwrite(STDERR, "База ожидает обновления. Откройте сайт или журнал миграций.\n"); exit(1); }
+} catch (Throwable $error) { fwrite(STDERR, migrationErrorText($error) . "\n"); exit(1); }
+
 $admin = adminAccount();
 echo 'Администратор: ' . ($admin ? 'создан' : 'не создан; выполните bin/create-admin.php') . "\n";
 if ($admin && !password_get_info($admin['password_hash'])['algo']) {

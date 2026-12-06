@@ -1,11 +1,23 @@
 <?php
 declare(strict_types=1);
 
+/** Разрешение поставляется только отдельной сборкой стенда и связано с его адресом. */
+function testOrderDeployment(): bool
+{
+    if (!is_file(APP_ROOT . '/config/release.php') || !is_file(APP_ROOT . '/config/test-site.php')) return false;
+    $test = require APP_ROOT . '/config/test-site.php';
+    $deploy = require APP_ROOT . '/config/deploy.php';
+    $expected = $test['host'] ?? '';
+    $configured = strtolower((string) parse_url($deploy['site_url'] ?? '', PHP_URL_HOST));
+    $actual = PHP_SAPI === 'cli' ? $configured : strtolower((string) parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+    return $expected !== '' && !empty($deploy['noindex']) && $configured === $expected && $actual === $expected;
+}
+
 function orderSettings(): array
 {
     $settings = array_merge(['enabled' => 0, 'local_demo' => 0, 'minimum' => 0, 'cutoff' => 0, 'horizon' => 30,
         'pause_message' => 'Приём заказов временно приостановлен.', 'company' => '', 'inn' => '', 'privacy_email' => ''], getSettings('orders'));
-    if (!empty($settings['local_demo']) && is_file(APP_ROOT . '/config/release.php')) $settings['enabled'] = 0;
+    if (!empty($settings['local_demo']) && is_file(APP_ROOT . '/config/release.php') && !testOrderDeployment()) $settings['enabled'] = 0;
     return $settings;
 }
 

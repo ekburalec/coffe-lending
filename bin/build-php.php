@@ -5,9 +5,10 @@ function buildPhpDist(string $root, bool $withData = false): void
 {
     $config = getDeployConfig($root);
     $preview = $root . '/var/build-preview-' . bin2hex(random_bytes(6));
-    mkdir($preview, 0700, true);
+    if (!mkdir($preview, 0700, true)) throw new RuntimeException('Не удалось создать изолированный каталог проверки сборки.');
     try {
-        $env = array_merge(getenv(), ['APP_DATA_DIR' => $preview, 'APP_UPLOAD_DIR' => $preview . '/media']);
+        $env = array_merge(getenv(), ['APP_DATA_DIR' => $preview, 'APP_UPLOAD_DIR' => $preview . '/media', 'APP_MAIL_CONFIG' => $preview . '/no-mail.php', 'APP_MIGRATION_MAIL' => '0']);
+        $migrationRelease = json_decode(runBuildProcess([PHP_BINARY, '-r', 'require "app/core/bootstrap.php"; echo json_encode(["version"=>count(applicationMigrations()),"fingerprint"=>migrationFingerprint()],JSON_THROW_ON_ERROR);'], $root, $env), true, 512, JSON_THROW_ON_ERROR);
         runBuildProcess([PHP_BINARY, $root . '/bin/migrate.php'], $root, $env);
         $html = runBuildProcess([PHP_BINARY, '-r', 'require "app/core/bootstrap.php"; $data = landingData(); $data["orderCsrf"] = "build-preview"; $data["seo"] = landingSeo($data); render("landing", $data);'], $root, $env);
         $warnings = checkPageSeo($root, 'index.php', $html);
@@ -48,11 +49,12 @@ function buildPhpDist(string $root, bool $withData = false): void
                 writeDistFile($dist, $relative, file_get_contents($file->getPathname()));
             }
         }
-        foreach (['index.php', 'router.php', 'manifest.webmanifest', 'licenses/eff-wordlist-license.txt', 'bin/migrate.php', 'bin/send-order-mail.php', 'bin/cleanup-orders.php', 'bin/create-admin.php', 'bin/doctor.php', 'bin/seed-demo-reviews.php', 'config/app.php', 'config/passwords.php', 'config/admin.php', 'config/visual-editor.php', 'config/admin-navigation.php', 'config/routes.php', 'config/deploy.php', 'config/schema.sql', 'config/orders-schema.sql', 'config/seed.json', 'config/demo-reviews.json'] as $relative) {
+        foreach (['index.php', 'router.php', 'manifest.webmanifest', 'licenses/eff-wordlist-license.txt', 'bin/migrate.php', 'bin/send-order-mail.php', 'bin/cleanup-orders.php', 'bin/create-admin.php', 'bin/doctor.php', 'bin/seed-demo-reviews.php', 'config/app.php', 'config/passwords.php', 'config/admin-fields.php', 'config/visual-editor.php', 'config/admin-navigation.php', 'config/routes.php', 'config/deploy.php', 'config/schema.sql', 'config/orders-schema.sql', 'config/migrations-schema.sql', 'config/backup-schemas.php', 'config/seed.json', 'config/demo-reviews.json'] as $relative) {
             writeDistFile($dist, $relative, file_get_contents($root . '/' . $relative));
         }
         writeDistFile($dist, 'config/assets.php', "<?php\nreturn " . var_export($versions, true) . ";\n");
         writeDistFile($dist, 'config/release.php', "<?php\nreturn true;\n");
+        writeDistFile($dist, 'config/migration-release.php', "<?php\nreturn " . var_export($migrationRelease, true) . ";\n");
         copyDeployFiles($root, $dist);
         foreach (['app', 'templates', 'config', 'bin'] as $private) writeDistFile($dist, $private . '/.htaccess', "Require all denied\n");
         if ($withData) {

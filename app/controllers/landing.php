@@ -19,6 +19,7 @@ function landingController(bool $visualEditor = false): void
             $data['visualPreview'] = true;
             $data['visualState'] = visualEditorState();
             $data['csrf'] = $_SESSION['csrf'];
+            $data['migrationNotice'] = unreadMigrationEvent(database());
             header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; frame-src https://yandex.ru https://api-maps.yandex.ru; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
         }
     }

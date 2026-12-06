@@ -24,7 +24,7 @@ function cleanupOrderBackups(): int
 {
     $removed = 0; $cutoff = (new DateTimeImmutable())->modify('-2 months')->getTimestamp();
     foreach (glob(backupDirectory() . '/*') ?: [] as $file) {
-        if (!preg_match('/^(?:backup|auto-backup)-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\.(?:sqlite|zip)$/D', basename($file)) || filemtime($file) >= $cutoff) continue;
+        if (!backupFilenameAllowed(basename($file)) || filemtime($file) >= $cutoff) continue;
         $temporary = null;
         try {
             $path = $file;

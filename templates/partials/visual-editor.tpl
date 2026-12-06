@@ -1,4 +1,5 @@
 <aside class="visual-editor" aria-label="Редактор сайта" data-visual-editor data-csrf="<?= e($csrf) ?>" data-state="<?= e(json_encode($visualState, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
+    <?php require dirname(__DIR__) . '/admin/migration-notice.tpl'; ?>
     <div class="visual-editor__toolbar">
         <button class="visual-editor__toggle" type="button" data-visual-mode-toggle aria-pressed="true" aria-expanded="true" aria-controls="visual-controls" title="Включить или выключить редактирование">Редактор сайта</button>
         <div class="visual-editor__tools visual-editor__navigation">

@@ -25,11 +25,16 @@ function closeDatabase(): void
     $appDatabase = null;
 }
 
-function applicationLock(bool $exclusive): mixed
+function applicationLock(bool $exclusive, float $timeout = 5): mixed
 {
     $directory = appConfig('data_dir');
     if (!is_dir($directory)) mkdir($directory, 0700, true);
     $handle = fopen($directory . '/application.lock', 'c');
-    if (!$handle || !flock($handle, $exclusive ? LOCK_EX : LOCK_SH)) throw new RuntimeException('Cannot acquire application lock');
+    if (!$handle) throw new RuntimeException('Cannot acquire application lock');
+    $deadline = microtime(true) + $timeout;
+    while (!flock($handle, ($exclusive ? LOCK_EX : LOCK_SH) | LOCK_NB)) {
+        if (microtime(true) >= $deadline) { fclose($handle); throw new RuntimeException('Приложение занято обновлением. Повторите запрос позже.', 503); }
+        usleep(20000);
+    }
     return $handle;
 }

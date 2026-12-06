@@ -67,6 +67,7 @@ function requireAdmin(): void
 {
     startAdminSession();
     if (!isset($_SESSION['admin'])) redirect('/admin/login');
+
 }
 
 function validCsrf(): bool
@@ -76,8 +77,15 @@ function validCsrf(): bool
 
 function adminPage(string $title, string $view, array $data = []): void
 {
+    $migrationNotice = null;
+    try { if (isset($_SESSION['admin'])) $migrationNotice = unreadMigrationEvent(database()); }
+    catch (Throwable $error) { error_log('Migration notice: ' . migrationErrorText($error)); }
+    if (!migrationRequestReady()) {
+        render('admin/migration-safe-layout', array_merge($data, ['title' => $title, 'view' => $view, 'csrf' => $_SESSION['csrf'] ?? '', 'hasAdmin' => isset($_SESSION['admin']), 'migrationNotice' => $migrationNotice]));
+        return;
+    }
     $sidebar = isset($_SESSION['admin']) ? adminNavigation() : [];
-    $sectionPanels = in_array($view, ['backups', 'smtp'], true) || ($view === 'editor' && (($data['key'] ?? '') === 'seo' || (in_array($data['key'] ?? '', ['reviews', 'faq'], true) && empty($data['editing']))));
+    $sectionPanels = in_array($view, ['backups', 'smtp', 'updates'], true) || ($view === 'editor' && (($data['key'] ?? '') === 'seo' || (in_array($data['key'] ?? '', ['reviews', 'faq'], true) && empty($data['editing']))));
     $tabs = [];
     foreach ($sidebar as $group) if ($group['active'] && count($group['tabs']) > 1) $tabs = $group['tabs'];
     $hasAdmin = isset($_SESSION['admin']);
@@ -88,6 +96,8 @@ function adminPage(string $title, string $view, array $data = []): void
     foreach ($topKeys as $topKey) foreach ($sidebar as $group) if ($group['key'] === $topKey) $topNavigation[] = $group;
     $sidebar = array_values(array_filter($sidebar, fn ($group) => !in_array($group['key'], ['home', 'visual-editor', 'orders', 'order-settings'], true)));
     if ($wideOrders) $sidebar = [];
-    $newOrderCount = $hasAdmin ? orderNewCount() : 0;
-    render('admin/layout', array_merge($data, ['title' => $title, 'view' => $view, 'csrf' => $_SESSION['csrf'], 'adminBrand' => getSettings('contacts')['name'], 'sidebar' => $sidebar, 'tabs' => $tabs, 'sectionPanels' => $sectionPanels, 'hasAdmin' => $hasAdmin, 'wideOrders' => $wideOrders, 'topNavigation' => $topNavigation, 'newOrderCount' => $newOrderCount, 'latestOrderId' => $hasAdmin ? latestOrderId() : 0, 'ordersRevision' => $hasAdmin ? ordersRevision() : '']));
+    // Страница обновлений работает и до создания новых таблиц заказов.
+    $showOrderCount = $hasAdmin && $view !== 'updates' && in_array(3, appliedMigrationVersions(), true);
+    $newOrderCount = $showOrderCount ? orderNewCount() : 0;
+    render('admin/layout', array_merge($data, ['title' => $title, 'view' => $view, 'csrf' => $_SESSION['csrf'], 'adminBrand' => getSettings('contacts')['name'], 'sidebar' => $sidebar, 'tabs' => $tabs, 'sectionPanels' => $sectionPanels, 'hasAdmin' => $hasAdmin, 'showOrderCount' => $showOrderCount, 'migrationNotice' => $migrationNotice, 'wideOrders' => $wideOrders, 'topNavigation' => $topNavigation, 'newOrderCount' => $newOrderCount, 'latestOrderId' => $showOrderCount ? latestOrderId() : 0, 'ordersRevision' => $showOrderCount ? ordersRevision() : '']));
 }

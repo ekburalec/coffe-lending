@@ -2,6 +2,7 @@
 <html lang="ru">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Подтверждение и состав заказа в кофейне Вкусный повод"><title>Заказ <?= $order['status'] === 'cancelled' ? 'отменён' : 'получен' ?> — Вкусный повод</title><link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="<?= e(assetUrl('assets/css/main.css')) ?>"></head>
 <body><main class="checkout" id="main">
+    <?php if ($testSite): ?><p class="checkout__notice" role="status">Это тестовый заказ. Покупка и доставка не выполняются.</p><?php endif; ?>
     <h1>Заказ <?= e($order['number']) ?> <?= $order['status'] === 'cancelled' ? 'отменён' : 'получен' ?></h1>
     <p class="checkout__notice" role="status">Статус заявки: <strong><?= e($publicStatus) ?></strong>.</p>
     <?php if ($order['status'] === 'cancelled'): ?><p>Заказ отменён. Сводка сохранена ниже.</p><?php else: ?><p>Заявка передана менеджеру. Он свяжется с вами, чтобы подтвердить состав и получение. Онлайн-оплаты нет.</p><?php endif; ?>

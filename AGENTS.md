@@ -68,6 +68,7 @@ PHP используется в приложении, сборке и локал
 - Не смешивай рефакторинг и новую функциональность. Не трогай несвязанный код.
 - Не переписывай рабочий код целиком, не добавляй абстракции, не меняй стек и стиль кода.
 - Сначала минимально рабочая версия, потом улучшения.
+- Структуру БД менять только вместе с новым `app/migrations/NNN-name.php`, итоговой SQL-схемой, описанием прежней структуры для восстановления и таблицей версий в `docs/app/database-schema.md`. Сначала расширять, удалять старое следующим проверенным релизом.
 - Перед большим рефакторингом или крупными изменениями — backup/commit.
 
 ### Формат ответа
@@ -232,6 +233,7 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/product/logic/migrations.md](docs/product/logic/migrations.md) | Первый запрос, атомарный пакет, снимок, откат, повтор и постоянный SQL-журнал |
 | [docs/product/logic/orders.md](docs/product/logic/orders.md) | Оформление, доставка, статусы, правки и хранение заказов |
 | [docs/product/logic/visual-editor.md](docs/product/logic/visual-editor.md) | Разрешённые тексты/фото, атомарная публикация, отмена и конфликты |
 | [docs/product/logic/admin-publishing.md](docs/product/logic/admin-publishing.md) | Сохранение данных и согласованное отображение на лендинге |
@@ -245,6 +247,7 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/modules/migrations.md](docs/modules/migrations.md) | Версионные миграции, общий CLI/web-запуск и раздел «Обновления» |
 | [docs/modules/design-tweaker.md](docs/modules/design-tweaker.md) | Предпросмотр типографики, ритма и формы; импорт/экспорт без изменения палитры |
 | [docs/modules/catalog.md](docs/modules/catalog.md) | Каталог списками, составы и добавление в корзину |
 | [docs/modules/scroll-reveal.md](docs/modules/scroll-reveal.md) | Однократное плавное появление блоков при прокрутке |
@@ -287,6 +290,8 @@ dist/                    ← результат сборки, не в git, ру�
 
 | Документ | Что описывает |
 |----------|---------------|
+| [docs/integrations/docker.md](docs/integrations/docker.md) | Переносимый Docker-проект, отдельная папка выдачи и архив до 20 МБ |
+| [docs/integrations/sprinthost.md](docs/integrations/sprinthost.md) | Два ZIP прямо в public_html, config/admin.php + data/site.sqlite, защита data/uploads и демо-заказы |
 | [docs/integrations/maps.md](docs/integrations/maps.md) | Карта по адресу и блок «Как добраться» |
 | [docs/integrations/smtp.md](docs/integrations/smtp.md) | Раздел «Почта», пресеты, тестовые заказы в Mailpit, переключатель писем и очередь |
 | [docs/integrations/github-pages.md](docs/integrations/github-pages.md) | Ручная сборка PHP-артефакта GitHub Actions без публикации |
@@ -302,5 +307,20 @@ dist/                    ← результат сборки, не в git, ру�
 Спецификация: [docs/app/admin-spec.md](docs/app/admin-spec.md).
 План и прогресс: [ADMIN-PLAN.md](ADMIN-PLAN.md).
 
+Миграции БД: [MIGRATIONS-PLAN.md](MIGRATIONS-PLAN.md) — план утверждён, реализация и проверки отмечаются в нём. После каждого выполненного пункта отмечать его `[x]`, обновлять «Статус» и «Журнал» плана.
+
 Генератор и политика паролей: [PASSWORD-GENERATOR-PLAN.md](PASSWORD-GENERATOR-PLAN.md).
 MFA: [проект сценариев](docs/app/admin-mfa-spec.md), пока не реализована и не включена.
+
+## Выдача архивов, решение пользователя 6 декабря 2026
+
+Папка выдачи: D:/Docker/hosting. Не создавать hosting в корне сайта, исходного
+проекта или внутри D:/Docker/php_delicious_occasion. Для преподавателя упаковывать
+php_delicious_occasion одним переносимым ZIP менее 20 МБ, всего не более 10 ZIP.
+Не включать кеши, логи, сессии, старые копии, вложенные ZIP и SMTP-секреты.
+Рабочую БД при подготовке передаваемой копии не очищать.
+
+Архив для преподавателя должен включать SQLite-базу с каталогом и отдельный
+ADMIN-ACCESS.txt с логином/паролем передаваемой копии. Файл доступа находится
+в корне Docker-папки вне публичного www, не в исходном репозитории.
+Создавать отдельный доступ только в копии; рабочий пароль владельца не менять.

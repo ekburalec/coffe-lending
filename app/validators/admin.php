@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function adminSections(?array $collections = null): array
 {
-    $sections = require APP_ROOT . '/config/admin.php';
+    $sections = require APP_ROOT . '/config/admin-fields.php';
     if (isset($sections['products'])) {
         $sections['products']['fields']['category']['options'] = array_column($collections['categories'] ?? listRecords('categories'), 'name', 'id');
     }
@@ -54,7 +54,7 @@ function validateAdminRecord(string $kind, array $data, ?array $collections = nu
     if ($kind === 'social') foreach (socialNetworkDefaults() as $key => $network) {
         if (!preg_match('/^[a-zA-Z]{2}$/D', $data[$key . '_label'] ?? '')) $errors[$key . '_label'] = 'Укажите ровно две латинские буквы.';
     }
-    if ($kind === 'orders' && $collections === null && !empty($data['local_demo']) && is_file(APP_ROOT . '/config/release.php')) $errors['local_demo'] = 'Локальный тестовый приём недоступен в дистрибутиве.';
+    if ($kind === 'orders' && $collections === null && !empty($data['local_demo']) && is_file(APP_ROOT . '/config/release.php') && !testOrderDeployment()) $errors['local_demo'] = 'Тестовый приём недоступен в обычном дистрибутиве.';
     if ($kind === 'orders' && !empty($data['enabled']) && empty($data['local_demo'])) {
         if (empty($data['company']) || !preg_match('/^(?:[0-9]{10}|[0-9]{12})$/D', $data['inn'] ?? '') || !filter_var($data['privacy_email'] ?? '', FILTER_VALIDATE_EMAIL)) $errors['company'] = 'До включения приёма заполните наименование, ИНН и e-mail для политики.';
     }

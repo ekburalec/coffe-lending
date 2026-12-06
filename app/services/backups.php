@@ -8,9 +8,19 @@ function backupDirectory(): string
     return $directory;
 }
 
-function databaseSnapshot(string $destination): void
+function backupFilenameAllowed(string $name): bool
 {
-    $query = database()->prepare('VACUUM INTO ?');
+    return (bool) preg_match('/^(?:(?:backup|auto-backup)-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\.(?:sqlite|zip)|before-migrate-v[0-9]+-to-v[0-9]+-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\.sqlite)$/D', $name);
+}
+
+function databaseSnapshot(string $destination, ?PDO $pdo = null): void
+{
+    // После исправления каталога в панели хостинга PHP не должен использовать старый realpath.
+    clearstatcache(true);
+    $parent = realpath(dirname($destination));
+    if ($parent === false || !is_dir($parent)) throw new RuntimeException('Каталог защитной копии недоступен.');
+    $destination = $parent . DIRECTORY_SEPARATOR . basename($destination);
+    $query = ($pdo ?? database())->prepare('VACUUM INTO ?');
     $query->execute([$destination]);
     chmod($destination, 0600);
 }
@@ -65,21 +75,8 @@ function validateBackupDatabase(string $path, array $stagedMedia): void
 {
     $pdo = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $pdo->exec('PRAGMA query_only = ON;');
-    $objects = $pdo->query("SELECT name, type, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'")->fetchAll();
-    $tables = ['schema_version', 'records', 'settings', 'admins', 'login_attempts'];
-    $hasOrders = (bool) $pdo->query("SELECT name FROM sqlite_master WHERE name='orders'")->fetchColumn();
-    if ($hasOrders) $tables = array_merge($tables, ['orders', 'order_items', 'order_events', 'order_mail_queue', 'order_attempts']);
-    if (count($objects) !== count($tables)) throw new InvalidArgumentException('Неподдерживаемая структура БД.');
-    foreach ($objects as $object) if ($object['type'] !== 'table' || !in_array($object['name'], $tables, true)) throw new InvalidArgumentException('Неподдерживаемые объекты БД.');
-    $normalizeSql = fn (string $sql): string => str_replace('ifnotexists', '', strtolower(preg_replace('/\\s+/', '', $sql)));
-    $definitions = [];
-    foreach (explode(';', file_get_contents(APP_ROOT . '/config/schema.sql') . file_get_contents(APP_ROOT . '/config/orders-schema.sql')) as $sql) {
-        if (preg_match('/CREATE TABLE IF NOT EXISTS ([a-z_]+)/', $sql, $match)) $definitions[$match[1]] = $normalizeSql($sql);
-    }
-    foreach ($objects as $object) if ($normalizeSql($object['sql']) !== ($definitions[$object['name']] ?? '')) throw new InvalidArgumentException('Определения таблиц не соответствуют приложению.');
-    if ($pdo->query('PRAGMA quick_check')->fetchColumn() !== 'ok') throw new InvalidArgumentException('Копия БД повреждена.');
-    if (!in_array($pdo->query('SELECT version FROM schema_version ORDER BY version')->fetchAll(PDO::FETCH_COLUMN), [[1], [1, 2], [1, 2, 3], [1, 2, 3, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 7]], true)) throw new InvalidArgumentException('Несовместимая версия схемы.');
-    if ($pdo->query('PRAGMA foreign_key_check')->fetch()) throw new InvalidArgumentException('Повреждены связи БД.');
+    validateBackupStructure($pdo, true);
+    $hasOrders = migrationTableExists($pdo, 'orders');
     if ($hasOrders) validateRestoredOrders($pdo);
     $admins = $pdo->query('SELECT * FROM admins')->fetchAll();
     if (count($admins) > 1 || ($admins && ($admins[0]['id'] != 1 || !preg_match('/^[a-zA-Z0-9_.-]{3,80}$/D', $admins[0]['username']) || !password_get_info($admins[0]['password_hash'])['algo']))) throw new InvalidArgumentException('Некорректная учётная запись в копии.');
@@ -201,7 +198,15 @@ function restoreBackup(array $file): string
         $media = [];
         if ($extension === 'zip') $media = stageBackupArchive($file['tmp_name'], $stage);
         elseif (!copy($file['tmp_name'], $stage . '/site.sqlite')) throw new RuntimeException('Не удалось подготовить БД.');
+        $staged = new PDO('sqlite:' . $stage . '/site.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $staged->exec('PRAGMA query_only=ON; PRAGMA busy_timeout=5000;');
+        validateBackupStructure($staged);
+        $staged->exec('PRAGMA query_only=OFF; PRAGMA foreign_keys=ON;');
+        $migrationResult = applyApplicationMigrations('restore', true, $staged, backupDirectory(), false);
+        if (!$migrationResult['ok']) throw new InvalidArgumentException('Копия не восстановлена: ' . ($migrationResult['error'] ?? 'ошибка обновления'));
+        mergeMigrationJournal(database(), $staged);
         validateBackupDatabase($stage . '/site.sqlite', $media);
+        $staged = null;
         if (orderRollbackRequired($stage . '/site.sqlite') && postText('confirm_orders_rollback') !== '1') throw new InvalidArgumentException('В текущей базе есть заказы или изменения новее копии. Отметьте «Понимаю, что пропадут заказы».');
         // Все изменения защищены эксклюзивным application.lock в index.php.
         $safety = createBackup(true, true);
@@ -221,7 +226,8 @@ function restoreBackup(array $file): string
             throw new RuntimeException('БД не заменена; прежняя версия сохранена.');
         }
         chmod($live, 0600);
-        database()->exec(file_get_contents(APP_ROOT . '/config/orders-schema.sql'));
+        clearMigrationEmergency();
+        if (!empty($migrationResult['run_id']) && ($migrationEvent = migrationEventById(database(), $migrationResult['run_id']))) queueMigrationNotification($migrationEvent);
         database()->exec('DELETE FROM order_mail_queue');
         cleanupOrderData();
         $_SESSION = [];
@@ -229,6 +235,7 @@ function restoreBackup(array $file): string
         foreach (glob(appConfig('data_dir') . '/sessions/sess_*') ?: [] as $sessionFile) unlink($sessionFile);
         return $safety;
     } finally {
+        $staged = null;
         foreach (glob($stage . '/*') ?: [] as $temporary) if (is_file($temporary)) unlink($temporary);
         rmdir($stage);
     }

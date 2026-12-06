@@ -10,6 +10,10 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/router.php';
 require_once __DIR__ . '/database.php';
 require_once APP_ROOT . '/app/models/content.php';
+require_once APP_ROOT . '/app/models/migration-schema.php';
+require_once APP_ROOT . '/app/models/migrations.php';
+require_once APP_ROOT . '/app/services/migrations.php';
+require_once APP_ROOT . '/app/controllers/migrations.php';
 
 set_exception_handler(function (Throwable $error): void {
     error_log((string) $error);
@@ -65,6 +69,7 @@ require_once APP_ROOT . '/app/services/orders.php';
 require_once APP_ROOT . '/app/validators/orders.php';
 
 require_once APP_ROOT . '/app/services/order-mail.php';
+require_once APP_ROOT . '/app/services/migration-mail.php';
 require_once APP_ROOT . '/app/services/order-cleanup.php';
 require_once APP_ROOT . '/app/controllers/orders.php';
 require_once APP_ROOT . '/app/controllers/admin-orders.php';

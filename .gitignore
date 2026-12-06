@@ -13,3 +13,18 @@
 /coffee-data/
 /config/mail.php
 /config/mail.php.tmp
+/config/admin.php
+/data/
+/uploads/
+
+# Локальная выдача, архивы и доступ к админке
+/hosting/
+/tmp/
+*.zip
+*.sqlite
+*.sqlite-*
+/ADMIN-ACCESS.txt
+**/admin-access.json
+.env
+.env.*
+!.env.example

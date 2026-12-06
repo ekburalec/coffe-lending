@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 return [
+    'GET /admin/updates' => 'adminUpdatesController',
+    'POST /admin/updates' => 'adminUpdatesController',
+    'POST /admin/updates/read' => 'readAdminUpdatesController',
     'GET /orders/availability' => 'orderAvailabilityController',
     'GET /checkout' => 'checkoutController',
     'POST /checkout' => 'checkoutController',

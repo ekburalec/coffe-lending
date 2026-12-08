@@ -42,6 +42,7 @@ function orderHoursFor(DateTimeImmutable $day): ?array
 function orderAvailability(?DateTimeImmutable $now = null): array
 {
     $now ??= new DateTimeImmutable('now', new DateTimeZone(appConfig('timezone')));
+    $now = $now->setTimezone(new DateTimeZone(appConfig('timezone')));
     $settings = orderSettings();
     $message = empty($settings['enabled']) ? ($settings['pause_message'] ?: 'Приём заказов временно приостановлен.') : '';
     if ($message === '') try { orderAcceptsTime('', false, $now); }
@@ -59,6 +60,27 @@ function orderAvailability(?DateTimeImmutable $now = null): array
         }
     }
     return ['available' => $message === '', 'message' => $message, 'refresh_after' => max(250, $refreshAfter)];
+}
+
+/** Состояние графика для настроек на момент открытия страницы. */
+function orderScheduleSummary(?DateTimeImmutable $now = null): array
+{
+    $now = ($now ?? new DateTimeImmutable())->setTimezone(new DateTimeZone(appConfig('timezone')));
+    $hours = orderHoursFor($now);
+    $opening = 'Сегодня кофейня закрыта.';
+    $accepting = 'Часов приёма сегодня нет.';
+    if ($hours && empty($hours['closed'])) {
+        $start = $now->setTime((int) substr($hours['opens'], 0, 2), (int) substr($hours['opens'], 3, 2));
+        $end = $now->setTime((int) substr($hours['closes'], 0, 2), (int) substr($hours['closes'], 3, 2));
+        if ($hours['closes'] === '00:00') $end = $end->modify('+1 day');
+        $last = $end->modify('-' . (int) orderSettings()['cutoff'] . ' minutes');
+        $opening = 'Сегодня кофейня открыта: ' . $hours['opens'] . '–' . $hours['closes'] . ($hours['closes'] === '00:00' ? ' (до конца дня)' : '') . '.';
+        $accepting = $last > $start ? 'По графику заказы принимаются: ' . $start->format('H:i') . '–' . $last->format('H:i') . '.' : 'При текущей отсечке часов приёма сегодня нет.';
+    }
+    $availability = orderAvailability($now);
+    return ['time' => $now->format('d.m.Y H:i:s'), 'datetime' => $now->format(DATE_ATOM),
+        'timezone' => 'Екатеринбург, UTC' . $now->format('P'), 'opening' => $opening, 'accepting' => $accepting,
+        'state' => $availability['available'] ? 'Сейчас приём открыт.' : $availability['message']];
 }
 
 function orderQuote(array $quantities, string $receiving, array $comments = [], ?array $previous = null): array
@@ -97,12 +119,13 @@ function orderQuote(array $quantities, string $receiving, array $comments = [], 
 function orderAcceptsTime(string $requested, bool $scheduledAllowed, ?DateTimeImmutable $now = null): void
 {
     $settings = orderSettings();
-    $now ??= new DateTimeImmutable();
+    $timezone = new DateTimeZone(appConfig('timezone'));
+    $now = ($now ?? new DateTimeImmutable('now', $timezone))->setTimezone($timezone);
     $target = $now;
     if ($requested !== '') {
         orderAcceptsTime('', false, $now);
         if (!$scheduledAllowed) throw new InvalidArgumentException('Для напитков и десертов доступно получение только по готовности.');
-        $target = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $requested);
+        $target = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $requested, $timezone);
         if (!$target || $target->format('Y-m-d\TH:i') !== $requested || $target <= $now || $target > $now->modify('+' . (int) $settings['horizon'] . ' days')) throw new InvalidArgumentException('Выберите будущее время в допустимом диапазоне.');
     }
     $hours = orderHoursFor($target);

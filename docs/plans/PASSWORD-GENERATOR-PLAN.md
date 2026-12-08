@@ -11,10 +11,10 @@ MFA: подготовлена отдельная спецификация, са�
 Устаревший вариант с флажком похожих символов заменён этой редакцией.
 
 Стек: PHP 8.2+, SQLite/PDO, шаблоны .tpl, чистый CSS/BEM, нативный JS и собственная
-сборка. Источники правил: [AGENTS.md](AGENTS.md),
-[спецификация админки](docs/app/admin-spec.md),
-[модуль авторизации](docs/modules/admin-auth.md),
-[логика паролей](docs/product/logic/admin-password.md).
+сборка. Источники правил: [AGENTS.md](../../AGENTS.md),
+[спецификация админки](../app/admin-spec.md),
+[модуль авторизации](../modules/admin-auth.md),
+[логика паролей](../product/logic/admin-password.md).
 
 ## Правила ведения плана
 
@@ -188,7 +188,7 @@ limit = floor(256 / N) * N
 - [x] Подготовить проект MFA, резервных кодов, восстановления и критериев приёмки.
 
 MFA не реализована. Проект следующего изменения:
-[docs/app/admin-mfa-spec.md](docs/app/admin-mfa-spec.md).
+[docs/app/admin-mfa-spec.md](../app/admin-mfa-spec.md).
 
 ### 9. Уточнения интерфейса: индикатор и постоянное исключение
 

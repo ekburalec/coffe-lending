@@ -112,7 +112,7 @@ Remove-Item Env:COFFEE_TEST_ROOT
 `tests/admin-browser.cjs` запускается после входа администратора в этой браузерной
 сессии. Формальная сторонняя сертификация WCAG не выполнялась.
 
-План и выполненные этапы: [ADMIN-PLAN.md](ADMIN-PLAN.md).
+План и выполненные этапы: [ADMIN-PLAN.md](docs/plans/ADMIN-PLAN.md).
 Спецификация: [admin-spec.md](docs/app/admin-spec.md).
 Отчёт: [admin-qa.md](docs/product/admin-qa.md).
 Правила разработки: [AGENTS.md](AGENTS.md).
@@ -134,7 +134,7 @@ SEO-раздел состоит из двух независимых форм: �
 
 ### Заказы
 
-План и результаты: [ORDER-IMPLEMENTATION-PLAN.md](ORDER-IMPLEMENTATION-PLAN.md).
+План и результаты: [ORDER-IMPLEMENTATION-PLAN.md](docs/plans/ORDER-IMPLEMENTATION-PLAN.md).
 После загрузки новой сборки схема обновляется автоматически. Разделы /admin/orders и
 /admin/smtp, настройки приёма /admin/edit?section=orders. Приём по умолчанию
 выключен до заполнения реквизитов и проверки условий. Две категории зёрен/мерча
@@ -146,8 +146,8 @@ SEO-раздел состоит из двух независимых форм: �
 
 ## Проверенная версия, 6 декабря 2026
 
-Автоматические миграции: [план](MIGRATIONS-PLAN.md),
-[отчёт повторной проверки](MIGRATIONS-CHECK-2026-12-06.md).
+Автоматические миграции: [план](docs/plans/MIGRATIONS-PLAN.md),
+[отчёт повторной проверки](docs/reports/MIGRATIONS-CHECK-2026-12-06.md).
 Схема обновляется первым HTTP-запросом до бизнес-контроллеров, версия кода 9.
 
 Форма оформления закреплена по пользовательскому

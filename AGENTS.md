@@ -21,7 +21,7 @@
 противоречит документации — остановись и спроси пользователя, а не «улучшай» правила молча.
 
 Серверная часть реализована по [docs/specs/php.md](docs/specs/php.md): один
-администратор, управление контентом, SQLite. По решению пользователя добавляется фаза заказов по ORDER-IMPLEMENTATION-PLAN.md; онлайн-оплата исключена.
+администратор, управление контентом, SQLite. По решению пользователя добавляется фаза заказов по docs/plans/ORDER-IMPLEMENTATION-PLAN.md; онлайн-оплата исключена.
 
 ### Если проект только что создан из шаблона
 
@@ -234,7 +234,7 @@ dist/                    ← результат сборки, не в git, ру�
 | Документ | Что описывает |
 |----------|---------------|
 | [docs/product/logic/migrations.md](docs/product/logic/migrations.md) | Первый запрос, атомарный пакет, снимок, откат, повтор и постоянный SQL-журнал |
-| [docs/product/logic/orders.md](docs/product/logic/orders.md) | Оформление, доставка, статусы, правки и хранение заказов |
+| [docs/product/logic/orders.md](docs/product/logic/orders.md) | Оформление, доставка, статусы, правки, хранение заказов и часовой пояс приёма |
 | [docs/product/logic/visual-editor.md](docs/product/logic/visual-editor.md) | Разрешённые тексты/фото, атомарная публикация, отмена и конфликты |
 | [docs/product/logic/admin-publishing.md](docs/product/logic/admin-publishing.md) | Сохранение данных и согласованное отображение на лендинге |
 | [docs/product/logic/admin-password.md](docs/product/logic/admin-password.md) | Смена пароля, генерация, длина, группы, постоянные исключения и оценка надёжности |
@@ -257,7 +257,7 @@ dist/                    ← результат сборки, не в git, ру�
 | [docs/modules/order-availability.md](docs/modules/order-availability.md) | График до полуночи и автоматическая видимость кнопок добавления |
 | [docs/modules/customer-order-cancel.md](docs/modules/customer-order-cancel.md) | Клиентская отмена нового заказа с причиной и подтверждением |
 | [docs/modules/orders.md](docs/modules/orders.md) | Оформление и серверные заказы |
-| [docs/modules/admin-orders.md](docs/modules/admin-orders.md) | Список, карточка и канбан заказов |
+| [docs/modules/admin-orders.md](docs/modules/admin-orders.md) | Список, карточка, канбан, постоянная навигация приёма и сводка графика |
 | [docs/modules/visual-editor.md](docs/modules/visual-editor.md) | Отдельный вход /admin/visual-editor, верхняя панель, inline-ввод, форматирование, фото/alt и просмотр |
 | [docs/modules/web-app.md](docs/modules/web-app.md) | Веб-приложение: манифест и иконки для «На экран Домой» |
 | [docs/modules/build-dist.md](docs/modules/build-dist.md) | PHP-дистрибутив, версии ресурсов, приватные данные и build-data.php: локальная полная копия --with-data |
@@ -305,11 +305,11 @@ dist/                    ← результат сборки, не в git, ру�
 ## PHP-фаза
 
 Спецификация: [docs/app/admin-spec.md](docs/app/admin-spec.md).
-План и прогресс: [ADMIN-PLAN.md](ADMIN-PLAN.md).
+План и прогресс: [ADMIN-PLAN.md](docs/plans/ADMIN-PLAN.md).
 
-Миграции БД: [MIGRATIONS-PLAN.md](MIGRATIONS-PLAN.md) — план утверждён, реализация и проверки отмечаются в нём. После каждого выполненного пункта отмечать его `[x]`, обновлять «Статус» и «Журнал» плана.
+Миграции БД: [MIGRATIONS-PLAN.md](docs/plans/MIGRATIONS-PLAN.md) — план утверждён, реализация и проверки отмечаются в нём. После каждого выполненного пункта отмечать его `[x]`, обновлять «Статус» и «Журнал» плана.
 
-Генератор и политика паролей: [PASSWORD-GENERATOR-PLAN.md](PASSWORD-GENERATOR-PLAN.md).
+Генератор и политика паролей: [PASSWORD-GENERATOR-PLAN.md](docs/plans/PASSWORD-GENERATOR-PLAN.md).
 MFA: [проект сценариев](docs/app/admin-mfa-spec.md), пока не реализована и не включена.
 
 ## Выдача архивов, решение пользователя 6 декабря 2026

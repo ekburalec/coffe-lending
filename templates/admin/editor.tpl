@@ -2,6 +2,7 @@
 <?php if (!in_array($key, ['reviews', 'faq'], true) || $editing): ?><div class="admin__actions"><?php if (!$singleton): ?><a class="admin__list-link" href="/admin/edit?section=<?= e($key) ?>">Список</a><?php if (!($section['fixed'] ?? false)): ?><a class="admin__button admin__button--compact" href="/admin/edit?section=<?= e($key) ?>&amp;new=1">Добавить</a><?php endif; ?><?php endif; ?></div><?php endif; ?>
 <?php if ($notice): ?><p class="admin__success" role="status"><?= e($notice) ?></p><?php endif; ?>
 <?php if ($errors): ?><div class="admin__message" role="alert" id="form-errors"><p>Изменения не сохранены:</p><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+<?php if ($orderSchedule): require __DIR__ . '/order-hours-summary.tpl'; endif; ?>
 <?php if ($key === 'seo'): ?>
 <?php require __DIR__ . '/seo.tpl'; ?>
 <?php elseif ($key === 'social'): ?>

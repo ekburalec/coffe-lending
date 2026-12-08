@@ -40,6 +40,9 @@ function adminUpdatesController(): void
     $statuses = ['success' => 'Выполнено', 'failed' => 'Ошибка, изменения отменены', 'started' => 'Запуск прерван или результат не записан'];
     foreach ($history as &$event) {
         $event['status_label'] = $statuses[$event['status']] ?? 'Неизвестный результат';
+        $versions = array_column($event['migrations'], 'version');
+        $event['versions_label'] = $versions ? 'Версии файлов: ' . min($versions) . (min($versions) !== max($versions) ? '–' . max($versions) : '') : 'Список файлов не сохранён';
+        $event['read_label'] = empty($event['read_at']) ? 'Не прочитано' : 'Прочитано: ' . date('d.m.Y H:i', strtotime($event['read_at']));
         $event['date'] = date('d.m.Y H:i:s', strtotime($event['finished_at'] ?? $event['started_at']));
         $event['backup_available'] = !empty($event['backup']) && backupFilenameAllowed($event['backup']) && is_file(backupDirectory() . '/' . $event['backup']);
     }

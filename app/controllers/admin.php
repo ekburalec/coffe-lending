@@ -113,9 +113,10 @@ function adminEditorController(): void
         $day['fields'] = adminFields($sections['hours']['fields'], $day, [], 'hours-' . $day['id']);
         $hourRows[] = $day;
     }
+    $orderSchedule = in_array($key, ['contacts', 'hours', 'orders', 'exceptions'], true) ? orderScheduleSummary() : null;
     $recordCaption = $record['name'] ?? $record['question'] ?? $record['label'] ?? $record['date'] ?? $id;
     $formattedHtml = $formattedContent ? visualRecordHtml($record) : '';
-    adminPage($section['title'], 'editor', compact('section', 'key', 'id', 'fields', 'rows', 'editing', 'errors', 'notice', 'singleton', 'recordCaption', 'productGroups', 'ratingFields', 'seoTextFields', 'seoImageFields', 'seoPreview', 'listOrderVersion', 'socialGroups', 'recordVersion', 'formattedContent', 'formattedHtml', 'hourRows'));
+    adminPage($section['title'], 'editor', compact('section', 'key', 'id', 'fields', 'rows', 'editing', 'errors', 'notice', 'singleton', 'recordCaption', 'productGroups', 'ratingFields', 'seoTextFields', 'seoImageFields', 'seoPreview', 'listOrderVersion', 'socialGroups', 'recordVersion', 'formattedContent', 'formattedHtml', 'hourRows', 'orderSchedule'));
 }
 
 function deleteAdminRecord(string $kind, string $id, array $section): array

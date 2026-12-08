@@ -48,7 +48,7 @@ export function initAdminOrders() {
                 previousId = data.latest;
                 document.querySelectorAll('[data-orders-badge]').forEach(badge => { badge.textContent = data.count; });
                 document.title = data.count ? `(${data.count}) ${baseTitle}` : baseTitle;
-                count.textContent = `Новых заказов: ${data.count}. Обновлено ${data.time}`;
+                count.textContent = `Новых заказов: ${data.count}. Проверено в ${data.time} (${data.timezone})`;
                 await refreshBoard(data.revision);
             } catch (error) { count.textContent = error.message; }
             finally { refreshing = false; }

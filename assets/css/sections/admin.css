@@ -196,3 +196,24 @@
 @media (max-width: 599px) { .admin__stats { grid-template-columns: minmax(0, 1fr); } }
 
 .admin__migration-notice { display: grid; gap: var(--space-3); padding: var(--space-4); margin-bottom: var(--space-5); border: var(--line-width) solid var(--admin-line); border-radius: var(--radius-sm); background: var(--admin-subtle-bg); color: var(--admin-color); overflow-wrap: anywhere; }
+
+/* График и приём используют один источник настроек. */
+.admin__schedule-summary { display: grid; gap: var(--space-2); margin-block: var(--space-4) var(--space-5); padding: var(--space-4); border: var(--line-width) solid var(--admin-line); border-radius: var(--radius-sm); background: var(--admin-subtle-bg); font-size: var(--text-small); overflow-wrap: anywhere; }
+.admin__schedule-summary time { font-variant-numeric: tabular-nums; }
+
+/* Журнал: один запуск, затем версии и раскрываемые подробности. */
+.admin__migration-history { display: grid; gap: var(--space-5); margin-block: var(--space-5); }
+.admin__migration { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-5); border: var(--line-width) solid var(--admin-line); border-radius: var(--radius-md); background: var(--admin-subtle-bg); overflow-wrap: anywhere; font-size: var(--text-small); }
+.admin__migration-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.admin__migration-date { font-family: var(--font-body); font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.admin__migration-status { color: var(--admin-link-color); }
+.admin__migration-versions { font-weight: var(--weight-semibold); }
+.admin__migration-list { display: grid; gap: var(--space-3); margin: 0; padding-inline-start: var(--space-5); }
+.admin__migration-step { padding-block: var(--space-3); border-block-start: var(--line-width) solid var(--admin-line); }
+.admin__migration-details { margin-top: var(--space-3); }
+.admin__migration-details[open] { padding-bottom: var(--space-2); }
+.admin__migration-details > summary { cursor: pointer; padding-block: var(--space-2); font-weight: var(--weight-semibold); }
+.admin__migration-details > summary:focus-visible { outline: var(--focus-width) solid var(--admin-focus); outline-offset: var(--focus-offset); }
+.admin__migration-details > p, .admin__migration-details > ul { margin-top: var(--space-3); }
+.admin__migration-subtitle { margin-top: var(--space-2); font-family: var(--font-body); font-size: var(--text-small); font-weight: var(--weight-semibold); }
+@media (max-width: 599px) { .admin__migration { padding: var(--space-4); } }

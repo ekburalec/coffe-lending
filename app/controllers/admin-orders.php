@@ -93,7 +93,7 @@ function adminOrderCountController(): void
 {
     requireAdmin();
     header('Content-Type: application/json');
-    echo json_encode(['count' => orderNewCount(), 'latest' => latestOrderId(), 'revision' => ordersRevision(), 'time' => date('H:i:s')]);
+    echo json_encode(['count' => orderNewCount(), 'latest' => latestOrderId(), 'revision' => ordersRevision(), 'time' => date('H:i:s'), 'timezone' => 'Екатеринбург, UTC' . date('P')]);
 }
 
 function adminOrderMoveController(): void

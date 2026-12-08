@@ -291,7 +291,7 @@
     --order-preview-width: 540px;
     --order-preview-panel-bg: var(--color-bg);
     --order-preview-backdrop-bg: rgb(33 24 19 / 58%);
-    --order-preview-image-size: 80px;
+    --order-preview-image-size: 64px;
     --order-preview-bg: var(--color-card);
     --order-preview-border: var(--color-line);
     --order-preview-control-border: var(--color-text-muted);

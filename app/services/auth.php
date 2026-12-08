@@ -90,10 +90,10 @@ function adminPage(string $title, string $view, array $data = []): void
     foreach ($sidebar as $group) if ($group['active'] && count($group['tabs']) > 1) $tabs = $group['tabs'];
     $hasAdmin = isset($_SESSION['admin']);
     $wideOrders = in_array($view, ['orders', 'order'], true);
-    $orderContext = $wideOrders || $view === 'smtp' || ($data['key'] ?? '') === 'orders';
-    $topKeys = $orderContext ? ['home', 'visual-editor', 'orders', 'order-settings'] : ['home', 'visual-editor', 'orders'];
+    $topKeys = ['home', 'visual-editor', 'orders'];
     $topNavigation = [];
     foreach ($topKeys as $topKey) foreach ($sidebar as $group) if ($group['key'] === $topKey) $topNavigation[] = $group;
+    $topNavigation[] = ['key' => 'order-settings', 'title' => 'Приём заказов', 'href' => '/admin/edit?section=orders', 'active' => requestPath() === '/admin/edit' && ($data['key'] ?? '') === 'orders'];
     $sidebar = array_values(array_filter($sidebar, fn ($group) => !in_array($group['key'], ['home', 'visual-editor', 'orders', 'order-settings'], true)));
     if ($wideOrders) $sidebar = [];
     // Страница обновлений работает и до создания новых таблиц заказов.
